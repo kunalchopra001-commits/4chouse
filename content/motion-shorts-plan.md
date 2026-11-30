@@ -48,3 +48,4 @@
 - **Music:** 48b8b40a (minimal electronic).
 - **Cost:** about 2 credits.
 - **Build:** scratchpad/motion/engine (mk.py, rend.js)
+- **Posted** on Instagram as a Reel on 30 Nov at 7.57pm Dubai: https://www.instagram.com/reel/DgXxxfUgzb4/ (video media 0070d400)
