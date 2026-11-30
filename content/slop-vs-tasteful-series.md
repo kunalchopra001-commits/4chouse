@@ -36,8 +36,34 @@ Every business is fictional, and both posters are labelled as AI-made.
   8. call to action
 - **Render note:** embed images as resized JPEGs and wait for them to decode before the screenshot. Large PNG data URIs rendered half-grey.
 
+## 2. Juice bar: "Squeeze Street" (30 Nov, waiting for Kunal)
+- **Slop:** 5531babf
+- **Good images:**
+  - hand press e8598398
+  - green juice 5c3cfd51
+  - fridge bottles b21809d9 (labels checked: Orange, Green, Beet, Watermelon)
+  - pineapple prep 2d4afa80
+- **Headlines:**
+  - "Pressed *while you wait.*"
+  - "Green, *the honest way.*"
+  - "Cold-pressed *this morning.*"
+  - "Cut by hand, *every morning.*"
+
+## 3. Shawarma: "Fahm" (fahm means charcoal in Arabic; 30 Nov, waiting for Kunal)
+- **Slop:** 346c7444
+- **Good images:**
+  - spit carving e7e2ae16
+  - wrap cut open f900845b
+  - Arabic plate 68beb992
+  - rolling wraps f98366bf
+- **Headlines:**
+  - "Off the spit, *onto the bread.*"
+  - "Cut it open. *See the toum.*"
+  - "The plate, *done properly.*"
+  - "Rolled tight, *one wrap at a time.*"
+- **Build:** scratchpad/slop/build.py + cfg.json + shotall.js. This is the reusable template for every business.
+
 ## Still to make
-- **Food:** a juice bar, a burger or shawarma spot
 - **Beauty and fashion:** a salon or nail studio, an abaya boutique, a skincare or perfume brand
 
 ### Bakery v3 (30 Nov, Kunal's notes)
