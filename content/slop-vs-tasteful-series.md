@@ -39,6 +39,7 @@ Every business is fictional, and both posters are labelled as AI-made.
 ### Bakery: posted 30 Nov
 - **Instagram carousel (8 slides):** https://www.instagram.com/p/DgWuqAJkbTP/ (10.10am Dubai)
 - **LinkedIn multi-image post on Kunal's profile:** https://www.linkedin.com/feed/update/urn:li:ugcPost:7533050193236156416/
+- **TikTok video version:** 22 s at 1080×1920. Slides with a slow zoom and a hard cut from slop to good. Music c31d813b: a cheesy fanfare over the slop slide, then lo-fi jazz. Video media 3d2203fd. Kunal posts it from the TikTok form (session 2aef5ae7). Build: scratchpad/slop/bakery/tt/make.py
 - The slide uploads (Higgsfield media) are a37230a0, 3ff77a4f, f7b31df2, d66969c3, 1868de82, 2436b792, 272580df and f1e1815e.
 
 ## 2. Juice bar: "Squeeze Street" (30 Nov, waiting for Kunal)
