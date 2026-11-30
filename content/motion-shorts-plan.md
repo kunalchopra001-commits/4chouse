@@ -49,3 +49,14 @@
 - **Cost:** about 2 credits.
 - **Build:** scratchpad/motion/engine (mk.py, rend.js)
 - **Posted** on Instagram as a Reel on 30 Nov at 7.57pm Dubai: https://www.instagram.com/reel/DgXxxfUgzb4/ (video media 0070d400)
+
+### 2. Villain of the week #1: "The Empty Feed" (30 Nov, waiting for Kunal)
+- **Length and size:** 14 s, 1080×1920.
+- **Sequence:**
+  1. "⚠ VILLAIN OF THE WEEK / THE EMPTY FEED." slams in and shakes.
+  2. A mock profile, @yourbusiness, shows three greyed posts from August. "Last post: August. Customers think you closed."
+  3. "Its weakness?"
+  4. "Your content engine." The grid fills with fresh posts and the counter changes to "9 posts · posted today". The tiles are our AI examples for fictional brands, and are labelled as such.
+  5. End card: "Defeat the villain. Book a free content call."
+- **Music:** villain sting 0edf603a for the first 6.7 s. That track went silent after 6 s, so the second half reuses the engine track 48b8b40a.
+- **Build:** scratchpad/motion/villain (villain.html, rend.js)
