@@ -39,3 +39,11 @@ Every business is fictional, and both posters are labelled as AI-made.
 ## Still to make
 - **Food:** a juice bar, a burger or shawarma spot
 - **Beauty and fashion:** a salon or nail studio, an abaya boutique, a skincare or perfume brand
+
+### Bakery v3 (30 Nov, Kunal's notes)
+- **Hook:** "AI slop is man-made. Good design is human-made." Subline: "Same bakery. Same AI. Different people approving it."
+- **Slide 3 subline:** "Butter croissants, fresh from the oven every morning." This drops the odd "baked in rows" claim.
+- **Slide 5:** new counter e4a1076d. Four matching oak boards, with kraft name cards reading Croissant, Pain au Chocolat, Cardamom Bun and Berry Tart (spelling checked).
+- **Slide 6:** "Shaped by hand, one loaf at a time." / "Sourdough, proofed overnight."
+- **Slide 7:** "AI isn't the problem. The humans approving it are."
+- **Rule for the series:** AI-written text in a photo is allowed only after we've checked every word. Prices are never AI-written.
