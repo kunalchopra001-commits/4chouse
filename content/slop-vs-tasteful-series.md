@@ -21,6 +21,21 @@ Every business is fictional, and both posters are labelled as AI-made.
 - **Files:** scratchpad/slop/bakery/bakery-slide-1..5.jpg (build: mk.py, shot.js)
 - **Caption:** see the chat of 30 Nov.
 
+### Bakery v2 (30 Nov, after Kunal's feedback)
+- **Kunal's note on v1:** the tray was messy, with too many crumbs, and the croissants weren't aligned the way a baker lays a tray.
+- **New hero:** 1a414e58, croissants in neat rows at the same angle on clean parchment. Alternate: e7ec3129, an overhead grid.
+- **More good examples added:** torn croissant with coffee 9c88d881, display counter eb615c2b, sourdough scoring b06409fd.
+- **Now 8 slides:**
+  1. hook
+  2. slop
+  3. tray hero
+  4. pull apart
+  5. counter
+  6. shaped by hand
+  7. what we fixed
+  8. call to action
+- **Render note:** embed images as resized JPEGs and wait for them to decode before the screenshot. Large PNG data URIs rendered half-grey.
+
 ## Still to make
 - **Food:** a juice bar, a burger or shawarma spot
 - **Beauty and fashion:** a salon or nail studio, an abaya boutique, a skincare or perfume brand
