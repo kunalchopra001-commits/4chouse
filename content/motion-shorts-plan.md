@@ -34,3 +34,17 @@
 ## Suggested start
 - Build 1 sample each of formats 1, 2 and 5 for Kunal's approval.
 - Then make a week's set (3–4 reels) and template the winners in Remotion.
+
+## Built
+### 1. "Your content engine": services promo (30 Nov, waiting for Kunal)
+- **Length and size:** 15 s, 1080×1920, 24 fps.
+- **How it's made:** GSAP in HTML, rendered frame by frame with Playwright, with the network background drawn on a canvas.
+- **Sequence:**
+  1. Hook: "Posting every week? Without a team?"
+  2. 4C tile and "Meet / Your content engine." in the rainbow.
+  3. The 5 services from the website, appearing one by one with their one-liners.
+  4. "Plus, at no extra cost:" with 4 perk pills.
+  5. End card: "AI content, without the slop." / "Book a free content call." / 4CHOUSE.COM.
+- **Music:** 48b8b40a (minimal electronic).
+- **Cost:** about 2 credits.
+- **Build:** scratchpad/motion/engine (mk.py, rend.js)
