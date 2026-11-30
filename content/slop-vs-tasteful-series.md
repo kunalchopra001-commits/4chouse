@@ -63,8 +63,33 @@ Every business is fictional, and both posters are labelled as AI-made.
   - "Rolled tight, *one wrap at a time.*"
 - **Build:** scratchpad/slop/build.py + cfg.json + shotall.js. This is the reusable template for every business.
 
+## 4. Nail studio: "Lacquer Room" (30 Nov, waiting for Kunal)
+- **Slop:** ab6384d9
+- **Good images:**
+  - painting 48f6a82f
+  - burgundy nails with coffee 304b5f1e
+  - polish wall 3c2ae22c
+  - cuticle prep 2fd2b19b
+
+## 5. Abaya boutique: "Sadu Atelier" (30 Nov, waiting for Kunal)
+- **Slop:** aa6da362
+- **Good images:**
+  - courtyard walk 3278a16c
+  - embroidered cuff 297c2194
+  - tonal rail 0d4e526b
+  - hand embroidery 0bd5ef01
+- No religious symbols in either version.
+
+## 6. Skincare: "Noor & Clay" (30 Nov, waiting for Kunal)
+- **Slop:** e872c196. Its tells include fake proof claims: "CLINICALLY PROVEN" and "DERMATOLOGIST'S CHOICE".
+- **Good images:**
+  - face oil bottle cb9eacd5
+  - real skin 804903c2
+  - range shelf 5d19f6aa (labels checked: Cleanser, Toner, Face Oil, Clay Mask)
+  - clay mixing 23a6e061
+
 ## Still to make
-- **Beauty and fashion:** a salon or nail studio, an abaya boutique, a skincare or perfume brand
+- Posting plan and captions for all six.
 
 ### Bakery v3 (30 Nov, Kunal's notes)
 - **Hook (final):** "AI slop is man-made." then, in bold yellow, "Good design is made by humans." Subline: "Same bakery. Same AI. Human approved." Approved by Kunal on 30 Nov.
