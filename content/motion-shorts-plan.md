@@ -147,3 +147,9 @@
 - **Cost:** about 8 credits for stills plus about 42 for video.
 - **Build:** scratchpad/motion/sand/orbit (build.sh)
 - **Spin-off:** the earlier bottle-only fill shot (ee665f9e) plus the push in (1f4a1fcf) can be cut as a separate short greeting.
+
+### Posted: Eid Al Etihad 55 sand bottle (2 Dec 2026, 2.56am Dubai)
+- **Kunal's team chose the original timelapse cut (5).** The score is a new festive oud track, e99eb3a4 (elevenlabs_music_v2_5, mixed to −14 LUFS). The alternative oud track was 61969f9d. Video media: 0ba8667f.
+- **Instagram Reel:** https://www.instagram.com/reel/DgbGlgazOq_/
+- **TikTok:** the form is ready for Kunal (session 6a71d4b6, expires 4.56am Dubai), marked as AI-made.
+- **Caption:** "Happy 55th Eid Al Etihad 🇦🇪 عيد اتحاد سعيد … This film was made with AI by 4C House." Hashtags: #EidAlEtihad #EidAlEtihad55 #UAENationalDay #BelongingInUnity #UAE #Dubai #4CHouse
