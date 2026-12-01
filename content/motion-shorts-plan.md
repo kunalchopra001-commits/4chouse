@@ -153,3 +153,11 @@
 - **Instagram Reel:** https://www.instagram.com/reel/DgbGlgazOq_/
 - **TikTok:** the form is ready for Kunal (session 6a71d4b6, expires 4.56am Dubai), marked as AI-made.
 - **Caption:** "Happy 55th Eid Al Etihad 🇦🇪 عيد اتحاد سعيد … This film was made with AI by 4C House." Hashtags: #EidAlEtihad #EidAlEtihad55 #UAENationalDay #BelongingInUnity #UAE #Dubai #4CHouse
+- **LinkedIn (2 Dec, about 3.50am Dubai):** posted as a native video on Kunal's profile through LinkedIn's video API (video urn:li:video:D4D10AQE-cxlLBtm6-w, processing complete).
+  - The create call succeeded, but LinkedIn doesn't return the post link to this connection, so Kunal needs to check his profile.
+  - Text: the Instagram caption plus "That is how this country was built. Patiently, layer by layer, by people who stayed with their craft."
+  - **How to post video to LinkedIn:** the Composio post tool only takes images, so call the API directly through `proxy_execute` in the workbench:
+    1. `POST /rest/videos?action=initializeUpload`
+    2. Upload each part to its upload URL
+    3. `POST /rest/videos?action=finalizeUpload` with the part ETags
+    4. `POST /rest/posts` with `content.media.id`
