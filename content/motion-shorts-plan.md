@@ -98,6 +98,11 @@
 - **How it's drawn:** a Python renderer computes a drawing order along each stroke (a breadth-first walk over the ink pixels, bottom first).
 - **Build:** scratchpad/motion/crayon (prep.py, render.py)
 - **Cost:** about 12 credits in all.
+- **v2 (1 Dec, waiting for Kunal):** the same art and music, re-rendered with claude-drawing-skill's wax-crayon model (paper tooth, specked strokes, crayon-filled flag). The camera now glides along a mural from landmark to landmark with a slow push while each one draws. It closes with a push in on the salute, then pulls back for the text.
+  - film_gate result: v1 red (0.7% motion), v2 amber (3.9%).
+  - No extra credits.
+  - Build: scratchpad/motion/crayon/render2.py, saved in the repo as `.claude/skills/motion-video/tools/crayon/example_eid55_render.py`.
+  - The line art is AI-made (gpt_image_2_5), so the caption carries the AI note.
 
 ### 5. Eid Al Etihad 55: sand bottle (Kunal's concept, 1 Dec; stills done, waiting for go-ahead on video at 480p)
 - **Stills (gpt_image_2_5):**

@@ -77,3 +77,55 @@ Approved by Kunal, November 2026. Use for every video or image of Kunal made wit
 - Show stills or a storyboard for approval before spending credits or long renders.
 - Check frames yourself before delivering; report problems honestly.
 - Give credit costs before generating.
+
+## Step 5: Quality gates (added 1 Dec 2026)
+
+These are adapted from huashu-art-motion (MIT) and claude-drawing-skill (MIT). The tools are in `tools/` (see `tools/README.md`).
+
+### Before building: the six ways a motion video goes bad
+Check the plan against all six, and again before delivery.
+1. **Slideshow feel.** Every shot has the same camera move (always a slow push, or always a quick push) and the piece ends on a centred quote card.
+   - Fix: vary the moves, and give each shot one main action.
+2. **Copying a demo or template layout.**
+   - Fix: learn the technique, then design the layout for this subject.
+3. **No concrete object.** Ideas shown only as words and icons.
+   - Fix: every shot-list line names a real thing and what it does. If you can't name one, don't make that shot yet.
+4. **Dead background.** A plain or unchanging background with a small moving thing in the middle.
+   - Fix: make the subject fill half the frame or more, and keep something alive in the background.
+5. **Drawing what we have for real.** Code drawings of things we have real photos, screenshots or footage of.
+   - Fix: show the real material full-frame; code only labels it and moves the camera.
+6. **The obvious AI look.** Blue-purple gradients, deep purple starfields, neon cyan-violet glow, or a different art style in every shot.
+   - Our cyan network background on near-black is the brand, not this. Still, don't add purple gradients to it.
+
+### Camera: punctuation, not decoration
+- Before each camera move, ask three things:
+  - Where should the eye be right now?
+  - Is this move a transition or an accent?
+  - What did the previous shot do?
+- Hold still while the picture moves by itself or while people read.
+- Ease between things: a slow push to show a detail, a glide between items, a pull-out to close a section.
+- Save fast pushes and whip pans for reveals and punchlines.
+- After a push in, pull out or cut to another shot size. Never three push-ins in a row.
+- Uniform slow pushes on every shot feel like PowerPoint; a quick push on every shot feels frantic. Vary them.
+
+### Style
+- One art style and one palette for the whole film, down to the last frame. People, animals and props are drawn in the same style.
+- **Three-directions rule:** a new style or character take starts with three options with **different compositions**, not three colour swaps, for Kunal to pick from.
+- **Deterministic renders:** seed every random choice, so re-rendering the same frame gives the same pixels.
+- **Fix lists per style:** for each code-drawn style (crayon, carousel slides, motion shorts), keep a list of the failures we've actually seen, in `tools/README.md` or the style's notes. Use draw, look, fix for 2–4 rounds against it before showing Kunal.
+
+### Before delivery
+1. **Run `tools/film-gate/film_gate.py`** on the final MP4.
+   - Red means it reads like a slideshow: add movement inside the shots before posting.
+   - Amber means look at the flagged parts and say in the delivery note why they're fine.
+   - Results from our first run (1 Dec 2026):
+
+     | Video | Result |
+     |---|---|
+     | Sand bottle | Passed |
+     | Content engine, villain, "seven points" | Amber (under 20 s, so warning only) |
+     | Crayon landmarks v1 | Red |
+     | Crayon landmarks v2 (camera glides along a mural) | Amber |
+     | Bakery and abaya TikTok slideshows | Red (88% slow push or pull) |
+2. **Independent review:** before showing Kunal, have a fresh agent that didn't build the film watch only the finished frames and list problems. Fix them or report them honestly.
+3. **Write lessons back:** after each job, add what worked and any new failure to this skill or `content/storytelling-playbook.md`.

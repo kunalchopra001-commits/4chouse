@@ -28,6 +28,8 @@ Sources are listed at the end. Most are tool-vendor blogs, so their tips are **t
 9. **Edit:** picture lock against the animatic timing, then sound, then grade.
 10. **Finish:** upscale → light soften → film grain → grade, in that order. No sharpening.
 11. **No-Slop check** (all 10 points), then Kunal's approval.
+12. **Independent review** before Kunal sees it: a fresh agent that didn't make the film watches only the finished cut and lists problems. Fix them or report them.
+13. **Write it back:** add what worked, and any new failure, to this playbook.
 
 ## 3. Pacing rules for comedy and story reels
 - **Pause only where the joke needs it.** Otherwise keep moving. *(Jeff Schaffer, Curb Your Enthusiasm)*
@@ -37,6 +39,15 @@ Sources are listed at the end. Most are tool-vendor blogs, so their tips are **t
 - **Tension and release:** each gag is a small cycle. Build, release, then reset to calm before the next one.
 - **Hook in the first 1–2 s,** before any title card. A title card shouldn't freeze the hook.
 - **Vary shot length.** Quick 1–2 s cuts for reactions and inserts. Hold the payoff shot longer.
+
+### Camera language (added 1 Dec, adapted from huashu-art-motion)
+- **The camera is punctuation.** Hold still when the picture moves by itself or when people read. A long hold is not a stall.
+- **Ease for transitions, go fast only for accents.**
+  - A slow push leads the eye to a detail; a glide moves between things; a pull-out shows the whole or closes a section.
+  - A quick push, a smash-in or a whip pan is for a reveal, a twist or a punchline.
+- **Push in, then come back out.** After a push in, pull out, glide away or cut to another shot size. One still per shot with a slow push each time is exactly the "slideshow" feel we got on Biji v1.
+- **Something is always happening in the frame:** objects move, footage plays, new things are revealed.
+- **Check:** run `film_gate.py` on the cut (see the motion-video skill, `tools/`). Red means it reads like a slideshow.
 
 ## 4. Look: avoiding the "AI sheen"
 - **Start from photographic stills,** not illustration-like ones. A glossy reference can't be prompted out later.
