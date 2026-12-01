@@ -128,3 +128,22 @@
 - **End card:** in HTML, set below the sand picture. The AI label shows throughout.
 - **Cost:** about 60 credits of video, plus about 10 for stills and 2 for music.
 - Waiting for Kunal's approval.
+- **Kunal's note on that cut (2 Dec):** the bottle took over as the hero. The bottle-only fill shot works as a standalone greeting, but the film should be one camera revolution around the man.
+
+### 5b. Sand bottle: single revolution (2 Dec, waiting for Kunal)
+- **The idea:** the camera starts on the young man (about 20) pouring sand in the old souq and circles him once. While it's behind him, his face and the bottle are hidden and the souq becomes a modern mall. When it comes back to the front he's about 75, holding up the finished design. That's the reveal.
+- **Stills (gpt_image_2_5):**
+  - back view in the souq: 8560eaa6
+  - back view in the mall: d7385cd3
+  - the man at 75 with the finished bottle: d4c441ba
+  - the start frame is the young man, 8ee68bfa
+- **Clips (seedance_2_5, 480p, start and end frames; all first takes):**
+  - A: front to back in the souq, 5 s, 8e04d7a8
+  - B: behind him while the souq becomes the mall, 4 s, 3d80c9ce
+  - C: back round to the front, 75 years old, 5 s, 048ff789
+- **Joins:** both are 0.25 s dissolves on the back views. Clip B is gently re-scaled at its start (×1.09, easing out over 2.2 s) so it matches the end of A.
+- **Reveal:** a 5 s ease-out push in on the bottle and his face. The end card fades in 1.8 s into it. The "AI-generated · 4C House" label shows throughout.
+- **Length:** 18.85 s at 1080×1920. Music f360bb57, mixed to −14 LUFS. Passes film_gate.
+- **Cost:** about 8 credits for stills plus about 42 for video.
+- **Build:** scratchpad/motion/sand/orbit (build.sh)
+- **Spin-off:** the earlier bottle-only fill shot (ee665f9e) plus the push in (1f4a1fcf) can be cut as a separate short greeting.
