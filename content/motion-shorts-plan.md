@@ -72,3 +72,29 @@
 - **Music:** ffc8dbd6 (original oud and strings). The quiet intro is boosted and the swell lands on the "55". The first track, 00210216, opened with 5 s of silence and was not used.
 - **Arabic:** a native speaker must check it before posting.
 - **Build:** scratchpad/motion/nd55
+
+### 4. Eid Al Etihad 55: crayon landmarks (Kunal's concept, 1 Dec; waiting for approval)
+- **Length and size:** 24 s, 1080×1920. Background is sand-beige paper grain, drawn in the UAE flag colours as crayon.
+- **Sequence:**
+  1. Four crayon lines (red, green, white, black) sweep across the sand and tangle into a scribble.
+  2. Seven landmarks draw themselves stroke by stroke, each with a handwritten label: Burj Khalifa, Sheikh Zayed Grand Mosque, Museum of the Future, Dubai Frame, Louvre Abu Dhabi, Sheikh Zayed Bridge, Central Souq (Sharjah).
+  3. Father and son salute the flag. The flag is drawn in code so it's accurate.
+  4. "Belonging in Unity." with the Arabic "الانتماء في الاتحاد".
+  5. "Happy 55th Eid Al Etihad", the Arabic "عيد اتحاد سعيد", and 4C House.
+- **Line art (gpt_image_2_5):**
+
+  | Drawing | Job |
+  |---|---|
+  | Burj Khalifa | bc8cd9b2 |
+  | Sheikh Zayed Grand Mosque | 0f634474 |
+  | Museum of the Future | bed700b3 |
+  | Dubai Frame | 8d930c99 |
+  | Louvre Abu Dhabi | 40e9dbc9 |
+  | Sheikh Zayed Bridge | 2421bc44 |
+  | Central Souq | 8eb3405b |
+  | Father and son | d2fd53ed |
+
+- **Music:** 47dbd6d1.
+- **How it's drawn:** a Python renderer computes a drawing order along each stroke (a breadth-first walk over the ink pixels, bottom first).
+- **Build:** scratchpad/motion/crayon (prep.py, render.py)
+- **Cost:** about 12 credits in all.
