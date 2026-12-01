@@ -112,3 +112,14 @@
   3. The older man finishes the top and looks at it proudly. Start b9247cf9.
   4. Push-in on the finished bottle. Start 20a68b24.
 - **End card:** typed in HTML: "Wishing continued success to the citizens and residents of the UAE. Happy 55th Eid Al Etihad." with Arabic.
+
+- **Built (1 Dec):** 22.4 s at 1080×1920. The four seedance_2_5 shots at 480p, upscaled:
+  - shot 1: cb6b20b2
+  - shot 2: ee665f9e, an orbit and time-lapse from the souq to the mall
+  - shot 3: 2154d91c
+  - shot 4: 1f4a1fcf
+- **Background flags:** removed from the mall stills: new mall still b05ad386, older man 01299f4d.
+- **Music:** f360bb57.
+- **End card:** in HTML, set below the sand picture. The AI label shows throughout.
+- **Cost:** about 60 credits of video, plus about 10 for stills and 2 for music.
+- Waiting for Kunal's approval.
