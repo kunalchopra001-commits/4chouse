@@ -60,3 +60,15 @@
   5. End card: "Defeat the villain. Book a free content call."
 - **Music:** villain sting 0edf603a for the first 6.7 s. That track went silent after 6 s, so the second half reuses the engine track 48b8b40a.
 - **Build:** scratchpad/motion/villain (villain.html, rend.js)
+
+### 3. Eid Al Etihad 55: "Belonging in Unity" greeting (1 Dec, waiting for Kunal; to post 2 Dec at 9am)
+- **Length and size:** 18 s, 1080×1920.
+- **Sequence:**
+  1. Seven coloured points (one per emirate) gather into a connected seven-point star, with a light pulse travelling around it.
+  2. "55" with a four-colour flag bar and "EID AL ETIHAD · 2 DECEMBER".
+  3. "Belonging in Unity." with the Arabic "الانتماء في الاتحاد".
+  4. "Happy 55th Eid Al Etihad", the Arabic "عيد اتحاد سعيد", "From all of us at 4C House" and the 4C tile.
+- **What's left out:** no official logo, no emblem, no images of the rulers, and no anthem.
+- **Music:** ffc8dbd6 (original oud and strings). The quiet intro is boosted and the swell lands on the "55". The first track, 00210216, opened with 5 s of silence and was not used.
+- **Arabic:** a native speaker must check it before posting.
+- **Build:** scratchpad/motion/nd55
