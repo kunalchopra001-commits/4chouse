@@ -98,3 +98,17 @@
 - **How it's drawn:** a Python renderer computes a drawing order along each stroke (a breadth-first walk over the ink pixels, bottom first).
 - **Build:** scratchpad/motion/crayon (prep.py, render.py)
 - **Cost:** about 12 credits in all.
+
+### 5. Eid Al Etihad 55: sand bottle (Kunal's concept, 1 Dec; stills done, waiting for go-ahead on video at 480p)
+- **Stills (gpt_image_2_5):**
+  - young man in the souq: 8ee68bfa (first take 1e100ccc had a different bottle shape)
+  - finished design: 84a3843b
+  - half-filled bottle in the souq: bbf76ebb
+  - finished bottle in the mall: 20a68b24
+  - same man about 30 years older in the mall: b9247cf9
+- **Planned shots** (seedance_2_5, 480p, about 20 s, about 60–80 credits):
+  1. Young man pouring. Start frame 8ee68bfa.
+  2. Camera orbits the bottle while it fills as a time-lapse and the souq turns into the mall. Start bbf76ebb, end 20a68b24.
+  3. The older man finishes the top and looks at it proudly. Start b9247cf9.
+  4. Push-in on the finished bottle. Start 20a68b24.
+- **End card:** typed in HTML: "Wishing continued success to the citizens and residents of the UAE. Happy 55th Eid Al Etihad." with Arabic.
