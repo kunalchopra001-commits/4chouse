@@ -54,6 +54,12 @@ Read `brand/4C-House-Brand-Book.md` and follow it. In short:
 Kunal checked these on phones and approved them as the default. Use them unless he asks otherwise.
 - **Delivery size:** vertical 9:16 at **540×960, 24 fps** (H.264, AAC, `-movflags +faststart`). This is the final file for Instagram Reels and TikTok, not just a draft. Do not upscale or regenerate at higher resolution unless asked.
 - **AI talking shots:** Higgsfield `seedance_2_0_mini` at 480p with native audio, started from a 9:16 still made with `gpt_image_2_5` (quality medium, 2k). Write the exact dialogue in the prompt; for a second shot of the same person, pass the first shot's voice (extracted mp3) as `audio_references` so the voice matches. Check every line with speech-to-text and compare voice pitch between shots.
+- **Continuous camera moves** (orbits, one-take reveals, time-lapse transformations): Higgsfield `magi_2` (MAGI-2, Sand AI) with `start_image` and `end_image`.
+  - It makes up to 30 s at 1080p in one take, for about 2.5 credits a second. Seedance 2.5 at 1080p is about 16 a second.
+  - Write the beats into the prompt with timestamps, e.g. "0–4s front… 6–9s behind him, the setting transforms… 12–14s back to front". Set `generate_audio` false and add music separately.
+  - It renders slowly: about 15 minutes for 14 s.
+  - Proven on the Eid Al Etihad 55 sand-bottle orbit (2 Dec 2026). Kunal: "much better than the first one and smoother". It replaced a three-clip Seedance version whose dissolve joins weren't smooth enough.
+  - Prefer one MAGI-2 take over stitching clips whenever the camera has to keep moving through a change.
 - **Illustrated or story pieces:** `gpt_image_2_5` pages (medium, 2k) animated with GSAP in HTML, rendered frame by frame with Playwright and ffmpeg.
 - **Sound:** a background score from `elevenlabs_music_v2_5` (instrumental), ducked under any voice with sidechain compression; voiceovers from ElevenLabs. Avoid busy sound effects: Kunal found them distracting. A single transition effect (such as a glitch) is fine.
 - **End card:** built in HTML from the brand book (network background, 4C tile, neon 4C House, rainbow "AI as a Service.", service pills, "Book your package", 4chouse.com button), with a small "AI-generated" note.
