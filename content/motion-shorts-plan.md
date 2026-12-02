@@ -176,7 +176,7 @@
 
 ## UGC promo 1: parkour "Saved my life" (approved 2 Dec 2026)
 - Final: 24.6 s, 540x960, 24 fps, -14 LUFS, film gate passed. Build: `scratchpad/ugc/parkour/` (build4.sh, final mix in chat).
-- Shots (all MAGI-2, 1080p, native audio): ledge insert e.g. job 1112e90d (4 s), first jump and roll e50ec79e (5 s), gust and sheet accident on pastel terraces 646f55d9 (6 s), floor struggle and 4C reveal 71576975 (7 s), sigh close-up 6f6db84e (5 s).
+- Shots (all MAGI-2, 1080p, native audio): ledge insert 1112e90d (4 s), first jump and roll e50ec79e (5 s), gust and sheet accident on pastel terraces 646f55d9 (6 s), floor struggle and 4C reveal 71576975 (7 s), sigh close-up 6f6db84e (5 s).
 - Stills: gpt_image_2_5 medium, runner reference eb9a6a6e; 4C icon uploaded as logo reference (b3ce6ac3) printed cleanly on the shirt.
 - Speed ramps with ffmpeg minterpolate (mci) at 0.4x on the jump and the mid-air surprise; clean on these shots.
 - Music: elevenlabs_music_v2_5 action track, cut hard on the fall, back on the end card.
