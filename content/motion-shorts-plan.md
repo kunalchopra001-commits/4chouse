@@ -161,3 +161,14 @@
     2. Upload each part to its upload URL
     3. `POST /rest/videos?action=finalizeUpload` with the part ETags
     4. `POST /rest/posts` with `content.media.id`
+
+### 5c. Sand bottle: single revolution on MAGI-2 (2 Dec, waiting for Kunal's team)
+- **Why it was redone:** Kunal's team didn't use the three-clip Seedance version (5b) because the joins weren't smooth enough.
+- **The take:** MAGI-2 (`magi_2` on Higgsfield, Sand AI) made the whole 360° orbit as one continuous 14 s take at 1080p, with no joins, on the first take. Job 6667c842.
+  - First frame: the young man, 8ee68bfa. Last frame: the man at 75, d4c441ba. Seed 55.
+  - The prompt sets the timing: front 0–4 s, side 4–6 s, behind him while the souq becomes the mall 6–9 s, other side 9–12 s, front with the bottle raised 12–14 s.
+- **The time-lapse:** the souq passes through an evening heritage courtyard into the glass mall while his back fills the frame.
+- **Finishing:** a 5 s push in on the bottle, the HTML end card, the AI label throughout, and the festive oud track e99eb3a4. 19.2 s in all. Passes film_gate.
+- **Cost:** about 35 credits (MAGI-2 at 1080p is about 2.5 credits a second; Seedance 2.5 at 1080p is about 16 a second).
+- **Build:** scratchpad/motion/sand/magi
+- **Model note:** for one-take camera moves with first and last frames, MAGI-2 beat our three-clip Seedance approach on this test. It's slower to render, about 15 minutes for 14 s.
