@@ -183,3 +183,10 @@
 - End card: new HTML card from the brand book with "Book your package" (`scratchpad/ugc/endcard/end.html`).
 - Cost: about 100 Higgsfield credits including three rounds of revisions; about 40 ElevenLabs credits for one speech check.
 - Revisions: v1 he ran straight into the line (rejected: looks deliberate); v2 landed then stumbled into it (rejected: a skilled runner would dodge); v3 a gust throws a sheet over him mid-air and he trips on a waist-high line (approved), plus the get-up and floor-struggle beats from v1.
+
+## UGC promo 2: ad executive "The revolution is here" (approved 3 Dec 2026)
+- Final: 24.2 s, 1080×1920, Higgsfield media `cbfd7c07-4a43-4baa-9a9e-ba4383baa1f9`. Scheduled for Thu 3 Dec, 7.30pm (see `content/schedule-2026-12-03.md`).
+- One take on MAGI-2 (job `42fe860b-992e-4440-8988-0e2240c5d52b`, 20 s, native audio, 50 credits), 1962 Chicago office, slow dolly-in from waist-up to a close-up. Start frame: gpt_image_2_5 still `33c3fb54`, edited so the contract faces him and the phone and coffee sit on his right (Kunal's notes).
+- Prompt pattern that worked: beats written with timestamps (lean in 0–2 s, lines at 2–14 s, signs on "The revolution is here" at 14–17 s, looks up for "Are you ready?" at 17–20 s). The transcript matched the script word for word on the first take.
+- Music: elevenlabs_music_v2_5 early-60s cool jazz, low under dialogue and raised on the end card; end card re-rendered at 2× for 1080p.
+- Cost: about 55 Higgsfield credits (stills, video, music); about 110 ElevenLabs credits for the speech check.
