@@ -49,6 +49,14 @@ Sources are listed at the end. Most are tool-vendor blogs, so their tips are **t
 - **Something is always happening in the frame:** objects move, footage plays, new things are revealed.
 - **Check:** run `film_gate.py` on the cut (see the motion-video skill, `tools/`). Red means it reads like a slideshow.
 
+### Cause and effect in action gags (added 2 Dec, parkour ad)
+Kunal rejected two versions before the gag worked. Lessons:
+- **The mishap must be unavoidable for a skilled character.** If he can see the obstacle while on his feet, walking into it makes him look stupid. Put the surprise where he can't react: mid-air, blind, or carried by momentum.
+- **The obstacle must be where a real person would put it.** A washing line strung high between two buildings is impossible to hang; a waist-high line between two poles on a terrace is real. Let something plausible (a gust lifting a sheet) bring it into his path.
+- **Each stunt gets its own place and camera.** A second jump in the same grey rooftops, shot from behind again, reads as a repeat. Change the setting (pastel terraces) and the angle (side-on).
+- **Keep the human beats between actions:** getting up after a roll, a step before running, a struggle on the floor before standing. Cutting them makes the action feel spliced.
+- **A sigh is not a line.** Write non-verbal sounds as actions ("puffs his cheeks and exhales"), and keep them short before the end card (about 1.5 s).
+
 ## 4. Look: avoiding the "AI sheen"
 - **Start from photographic stills,** not illustration-like ones. A glossy reference can't be prompted out later.
 - **Name imperfections in prompts:** visible pores, fine wrinkles, sun-damaged skin, unretouched, stubble, dust in the air, worn fabric, chipped paint.
