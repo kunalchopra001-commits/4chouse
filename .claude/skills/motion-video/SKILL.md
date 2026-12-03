@@ -135,3 +135,9 @@ Check the plan against all six, and again before delivery.
      | Bakery and abaya TikTok slideshows | Red (88% slow push or pull) |
 2. **Independent review:** before showing Kunal, have a fresh agent that didn't build the film watch only the finished frames and list problems. Fix them or report them honestly.
 3. **Write lessons back:** after each job, add what worked and any new failure to this skill or `content/storytelling-playbook.md`.
+
+## Lessons: code-only demos (3 Dec 2026)
+- **Rendering Three.js and GSAP pages:** Playwright with SwiftShader WebGL (`--use-gl=angle --use-angle=swiftshader`) renders frame by frame at about 3–4 frames a second at 540×960. Serve local files to the page with `page.route('http://local/**')` instead of a background web server. A canvas texture made from `file://` images is blocked as cross-origin.
+- **3D page curl:** bend a 48×20 segment plane by integrating an angle along its width, with the free edge and the far corner leading. Pages that land on the same height as the base flicker (z-fighting), so give each one its own height. Use a shadow `normalBias` of about 0.03 to stop striping on curled pages.
+- **Particles:** sample text from a 2D canvas into point targets, and move each particle with its own delay plus a swirl. A burst made by scaling the old shape outward gives a hard bow-tie; scatter in random directions instead. Keep the final text within about 80% of the frame width, because perspective clips the sides.
+- **Kinetic typography failed the film gate at first** (73% uniform slow pushes, background barely changing). It passed after three changes: short punches when each number lands instead of long pushes; a real object on screen (12 content cards popping in for "12×"); and outline text scrolling slowly in the background. In GSAP, start each camera move with `tl.set` for every property, because overlapping `fromTo` tweens on the same element leave the camera off-frame when you seek.
