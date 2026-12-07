@@ -1,0 +1,183 @@
+{
+ "seed": 1234,
+ "duration": 24.8,
+ "vo_offset": 1.0,
+ "label": "AI-generated face · AI voice · Fictional person",
+ "end_footer": "AI-generated face and voice by 4C House · Fictional person",
+ "particles": {
+  "face": 56000,
+  "hair": 10000,
+  "body": 11000
+ },
+ "face_width_px": 330,
+ "nose_screen": [
+  270,
+  440
+ ],
+ "captions": [
+  [
+   1.45,
+   3.65,
+   "Still running your marketing plan <b>by hand?</b>"
+  ],
+  [
+   3.8,
+   6.0,
+   "Here's what happens when you <b>automate it.</b>"
+  ],
+  [
+   6.0,
+   9.25,
+   "Your posts are planned and scheduled for the <b>whole month.</b>"
+  ],
+  [
+   9.25,
+   13.05,
+   "Every new lead gets a reply in <b>seconds</b>, even at <b>2 a.m.</b>"
+  ],
+  [
+   13.05,
+   16.3,
+   "Your report lands every <b>Monday</b>, already written."
+  ],
+  [
+   16.3,
+   18.82,
+   "Less chasing. <b>More deciding.</b>"
+  ],
+  [
+   18.82,
+   21.36,
+   "That's a marketing plan on <b>autopilot.</b>"
+  ],
+  [
+   21.36,
+   24.2,
+   "Build yours at <b>4chouse.com</b>"
+  ]
+ ],
+ "scenes": [
+  {
+   "t": 5.9,
+   "type": "calendar"
+  },
+  {
+   "t": 9.35,
+   "type": "chat",
+   "label": "2 AM"
+  },
+  {
+   "t": 13.05,
+   "type": "chart",
+   "label": "MON"
+  },
+  {
+   "t": 16.35,
+   "type": "home"
+  },
+  {
+   "t": 21.15,
+   "type": "text",
+   "text": "4CHOUSE",
+   "sub": ".COM"
+  }
+ ],
+ "brow_words": [
+  "hand",
+  "automate",
+  "two",
+  "autopilot",
+  "house"
+ ],
+ "smile": [
+  [
+   3.7,
+   4.6,
+   0.35
+  ],
+  [
+   17.6,
+   24.2,
+   0.8
+  ]
+ ],
+ "blinks": [
+  3.1,
+  6.9,
+  7.25,
+  11.6,
+  14.95,
+  18.6,
+  22.4
+ ],
+ "camera": [
+  [
+   0,
+   1.4,
+   16,
+   13.5,
+   0.15,
+   0.15
+  ],
+  [
+   5.0,
+   5.3,
+   13.5,
+   12.7
+  ],
+  [
+   5.9,
+   6.7,
+   12.7,
+   14.4,
+   0.15,
+   -0.35
+  ],
+  [
+   9.3,
+   10.2,
+   null,
+   null,
+   null,
+   null,
+   0.0,
+   0.16
+  ],
+  [
+   13.0,
+   13.9,
+   null,
+   null,
+   null,
+   null,
+   0.16,
+   -0.14
+  ],
+  [
+   16.35,
+   18.5,
+   14.4,
+   12.4,
+   -0.35,
+   0.6,
+   -0.14,
+   0.0
+  ],
+  [
+   20.2,
+   20.45,
+   12.4,
+   12.0
+  ],
+  [
+   21.0,
+   21.8,
+   12.0,
+   14.4,
+   0.6,
+   -0.35
+  ]
+ ],
+ "dissolve_at": 24.2,
+ "jaw": 0.36
+}

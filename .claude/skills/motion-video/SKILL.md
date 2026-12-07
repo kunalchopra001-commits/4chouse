@@ -155,4 +155,11 @@ Check the plan against all six, and again before delivery.
   - Seeded blinks.
   - Neck and shoulder particles morph into real objects (calendar, chat, chart, URL) drawn on a 2D canvas and sampled with their colours.
   - It passed the film gate first time (43.8% fast motion).
+- **Particle face v3 is now a template:** `templates/particle-face/` (README inside). One job folder and `./make.sh <job>` gives a finished reel. Use it for any talking particle face.
+  - Rig the particles to a MediaPipe 478-point face mesh (barycentric coordinates in Delaunay triangles). The chin stays crisp and the jaw can't tear from the neck. Use MediaPipe's selfie_multiclass masks to split face, hair and body.
+  - Use ordered (Bayer) dithering on a jittered grid, with contrast stretched inside each region. Random weighted sampling looked like TV static.
+  - Draw hair as 6-dot strands along the structure-tensor direction.
+  - Points outside the mesh take depth from nearby landmarks. An ellipsoid depth jump made a bright seam whenever the head tilted.
+  - On a blink, move the iris landmarks with the lids and dim the eye triangles; otherwise a white slit shows.
+  - At a 330 px face width the jaw needs about 0.36 world units of travel to read as speech.
 - **Loudness:** after `loudnorm I=-14` on a music-only track, don't add the extra +1.5 dB and limiter: it came out at -11 LUFS. Use loudnorm alone.

@@ -1,0 +1,168 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- 4C House particle-face template: renders one job folder (served at /job/) frame by frame via window.render(t). -->
+<link rel="stylesheet" href="/tpl/fonts.css">
+<style>html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#0c0b0a}canvas{display:block}
+#cap{position:absolute;left:30px;right:30px;top:36px;text-align:center;font:800 27px/1.18 M;color:#f5f5f5;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+#cap b{color:#ffc94d;font-weight:800}
+#lab{position:absolute;bottom:22px;left:0;right:0;text-align:center;font:500 12px I;color:#8a8a8a}</style></head><body>
+<div id="cap"></div><div id="lab"></div>
+<script type="module">
+import * as THREE from '/tpl/three.module.js';
+const J=p=>fetch('/job/'+p).then(r=>{if(!r.ok)throw new Error(p+' '+r.status);return r});
+const [CFG,RIG,ENV,WORDS,BIN]=await Promise.all([J('config.json').then(r=>r.json()),J('rig.json').then(r=>r.json()),J('env48.json').then(r=>r.json()),J('words.json').then(r=>r.json()),J('particles.bin').then(r=>r.arrayBuffer())]);
+await document.fonts.load('800 60px M');
+document.getElementById('lab').textContent=CFG.label||'';
+let seed=CFG.seed||1234;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const sstep=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const PX=97.7,SX=px=>(px-270)/PX,SY=py=>-(py-480)/PX,VO=CFG.vo_offset||0;
+
+// ---------- particles + rig ----------
+const D=new Float32Array(BIN),ST=RIG.stride,N=RIG.count,[NF,NH,NB]=RIG.counts;
+const LM=RIG.lm,NL=LM.length,TR=RIG.tris,MT=new Set(RIG.mouthTri);
+const LMd=new Float32Array(NL*3); // displaced landmarks
+const L0=new Float32Array(NL*3);LM.forEach((p,i)=>L0.set(p,i*3));
+const lx=i=>L0[i*3],ly=i=>L0[i*3+1];
+// landmark groups (MediaPipe face mesh indices)
+const UP_IN=[78,191,80,81,82,13,312,311,310,415,308],LO_IN=[95,88,178,87,14,317,402,318,324],UP_OUT=[185,40,39,37,0,267,269,270,409],LO_OUT=[146,91,181,84,17,314,405,321,375];
+const CORN=[61,291],CHEEK=[50,280,205,425,207,427,187,411,36,266,101,330];
+const LID=[[159,145],[158,153],[160,144],[161,163],[157,154],[246,7],[173,155],[386,374],[385,380],[387,373],[388,390],[384,381],[466,249],[398,382]];
+const LIDSKIN=[27,28,29,30,56,190,257,258,259,260,286,414];
+const BROW=[70,63,105,66,107,46,53,52,65,55,300,293,334,296,336,276,283,282,295,285],FORE=[104,69,108,151,337,299,333,67,297,109,338,10];
+const IRIS=[468,469,470,471,472,473,474,475,476,477];
+const EYE=new Set([...IRIS,33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246,263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466]);
+const ET=new Set();TR.forEach((v,k)=>{if(v.every(i=>EYE.has(i)))ET.add(k)});
+const LIPS=new Set([...UP_IN,...LO_IN,...UP_OUT,...LO_OUT,...CORN]);
+const cx=(lx(61)+lx(291))/2,hw=(lx(291)-lx(61))/2,seamY=(ly(13)+ly(14))/2,chinY=ly(152);
+// precomputed per-landmark weights
+const WJ=new Float32Array(NL),WLO=new Float32Array(NL),WUP=new Float32Array(NL),WC=new Float32Array(NL);
+for(let i=0;i<NL;i++){const x=lx(i),y=ly(i);
+ WJ[i]=sstep(seamY+0.02,seamY-0.12,y)*Math.exp(-Math.pow((x-cx)/(hw*2.4),2))*(0.82+0.18*sstep(seamY,chinY,y));
+ const ax=Math.abs(x-cx)/hw;WC[i]=LIPS.has(i)?sstep(0.35,1,ax):0}
+LO_IN.forEach(i=>WLO[i]=1);LO_OUT.forEach(i=>WLO[i]=0.75);UP_IN.forEach(i=>WUP[i]=1);UP_OUT.forEach(i=>WUP[i]=0.6);
+
+// ---------- mouth shapes from the words ----------
+const VIS={M:[0,0],F:[0.10,0.25],O:[0.55,-0.9],U:[0.35,-1],A:[0.9,0.35],E:[0.5,0.85],I:[0.4,0.7],C:[0.22,0.35],S:[0.14,0.6],SH:[0.25,-0.5],TH:[0.2,0.3],L:[0.35,0.2]};
+function visemes(w){w=w.toLowerCase().replace(/[^a-z]/g,'');const out=[];let i=0;if(w.length>3)w=w.replace(/e$/,'');
+ while(i<w.length){const two=w.slice(i,i+2);let v,len=1;
+  if(['oo','ou','ow'].includes(two)){v='U';len=2}else if(['sh','ch'].includes(two)){v='SH';len=2}else if(two==='th'){v='TH';len=2}else if(two==='ee'||two==='ea'){v='E';len=2}else if(two==='ay'){v='A';len=2}
+  else{const c=w[i];v='mbp'.includes(c)?'M':'fv'.includes(c)?'F':c==='o'?'O':'uw'.includes(c)?'U':c==='a'?'A':c==='e'?'E':'iy'.includes(c)?'I':'sz'.includes(c)?'S':c==='l'?'L':'C'}
+  out.push([v,'AEIOU'.includes(v)?1.4:0.75]);i+=len}
+ return out}
+const FPS=48,NFR=Math.ceil((CFG.duration+2)*FPS),OPEN=new Float32Array(NFR),WID=new Float32Array(NFR);
+{const key=[];let prevEnd=-1;
+ for(const [w,a,b] of WORDS){const st=a+VO-0.05,en=Math.max(b,a+0.14)+VO;if(st-prevEnd>0.12)key.push([prevEnd+0.06,0,0],[st-0.04,0,0]);
+  const vs=visemes(w);const tot=vs.reduce((s,v)=>s+v[1],0)||1;let t0=st;for(const [v,wt] of vs){const d=(en-st)*wt/tot;key.push([t0+d*0.5,...VIS[v]]);t0+=d}prevEnd=en}
+ key.push([prevEnd+0.08,0,0]);key.sort((p,q)=>p[0]-q[0]);
+ const raw=new Float32Array(NFR*2);let k=0;for(let f=0;f<NFR;f++){const t=f/FPS;while(k<key.length-2&&key[k+1][0]<t)k++;const A=key[k],B=key[k+1]||A;const u=B[0]>A[0]?cl((t-A[0])/(B[0]-A[0])):0;const e=u*u*(3-2*u);raw[f*2]=A[1]+(B[1]-A[1])*e;raw[f*2+1]=A[2]+(B[2]-A[2])*e}
+ for(let f=0;f<NFR;f++){let so=0,sw=0,wt=0;for(let d=-3;d<=3;d++){const g=Math.exp(-d*d/4.5),ff=Math.min(NFR-1,Math.max(0,f+d));so+=raw[ff*2]*g;sw+=raw[ff*2+1]*g;wt+=g}
+  const ei=f-Math.round(VO*FPS);const en=ei>=0&&ei<ENV.length?ENV[ei]:0;OPEN[f]=cl((so/wt)*(0.35+0.85*Math.min(1,en*1.3)));WID[f]=sw/wt}}
+const mouthAt=t=>{const f=t*FPS;if(f<0||f>=NFR-1)return [0,0];const i=f|0,u=f-i;return [OPEN[i]*(1-u)+OPEN[i+1]*u,WID[i]*(1-u)+WID[i+1]*u]};
+const BL=CFG.blinks||[];const blinkAt=t=>{for(const b of BL){const k=t-b;if(k>0&&k<0.07)return Math.sin(k/0.07*Math.PI/2);if(k>=0.07&&k<0.2)return Math.cos((k-0.07)/0.13*Math.PI/2)}return 0};
+const BRW=[];for(const bw of CFG.brow_words||[]){const m=WORDS.find(w=>w[0].toLowerCase()===bw.toLowerCase()&&!BRW.some(x=>Math.abs(x-(w[1]+VO))<0.3));if(m)BRW.push(m[1]+VO)}
+const browAt=t=>{let v=0;for(const a of BRW)v=Math.max(v,cl((t-a+0.12)/0.18)*cl((a+0.9-t)/0.4));return v};
+const nodAt=t=>{let v=0;for(const a of BRW){const k=(t-a)/0.5;if(k>0&&k<1)v+=Math.sin(k*Math.PI)}return v};
+const smileAt=t=>{let v=0;for(const [a,b,s] of CFG.smile||[])v=Math.max(v,s*sstep(a,a+0.5,t)*(1-sstep(b-0.4,b,t)));return v};
+
+// ---------- scene objects: drawn on a 2D canvas, sampled for the body particles ----------
+const CY='#00d9ff',YE='#ffc94d',WH='#eaf9ff';const rr=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+const DRAW={
+ calendar:(g)=>{g.lineWidth=5;g.strokeStyle=CY;rr(g,100,640,340,230,18);g.stroke();g.fillStyle=CY;rr(g,100,640,340,44,18);g.fill();
+  g.fillStyle=WH;[140,400].forEach(x=>{rr(g,x-6,624,12,32,6);g.fill()});
+  for(let r=0;r<4;r++)for(let c=0;c<7;c++){const x=120+c*45,y=700+r*41;g.lineWidth=2.5;g.strokeStyle='rgba(0,217,255,.9)';rr(g,x,y,36,32,6);g.stroke();
+   if((r*7+c)%5!==3){g.fillStyle=(r*7+c)%3?YE:WH;g.beginPath();g.arc(x+18,y+16,7,0,7);g.fill()}}},
+ chat:(g,s)=>{g.lineWidth=5;g.strokeStyle=WH;rr(g,60,640,260,78,26);g.stroke();g.beginPath();g.moveTo(90,716);g.lineTo(78,742);g.lineTo(118,716);g.stroke();
+  g.fillStyle=WH;[0,1].forEach(k=>{rr(g,88,664+k*24,k?140:200,10,5);g.fill()});
+  g.fillStyle=CY;rr(g,200,760,280,84,26);g.fill();g.beginPath();g.moveTo(440,840);g.lineTo(470,866);g.lineTo(410,842);g.fill();
+  g.fillStyle='#0c0b0a';[0,1].forEach(k=>{rr(g,228,784+k*26,k?150:220,10,5);g.fill()});
+  g.strokeStyle=YE;g.lineWidth=5;g.beginPath();g.arc(118,812,32,0,7);g.stroke();g.beginPath();g.moveTo(118,812);g.lineTo(118,790);g.moveTo(118,812);g.lineTo(134,820);g.stroke();
+  if(s.label){g.fillStyle=YE;g.font='800 30px M';g.textAlign='center';g.fillText(s.label,118,890)}},
+ chart:(g,s)=>{g.strokeStyle=WH;g.lineWidth=5;g.beginPath();g.moveTo(110,650);g.lineTo(110,870);g.lineTo(440,870);g.stroke();
+  [50,85,70,125,175].forEach((h,i)=>{g.fillStyle=i==4?YE:CY;rr(g,135+i*58,866-h,40,h,6);g.fill()});
+  g.strokeStyle=YE;g.lineWidth=6;g.beginPath();g.moveTo(140,790);g.lineTo(250,750);g.lineTo(320,770);g.lineTo(420,670);g.stroke();
+  g.fillStyle=YE;g.beginPath();g.moveTo(432,656);g.lineTo(398,668);g.lineTo(424,694);g.fill();
+  if(s.label){g.fillStyle=WH;g.font='800 30px M';g.textAlign='left';g.fillText(s.label,150,690)}},
+ text:(g,s)=>{g.textAlign='center';g.font='800 58px M';g.fillStyle=WH;g.fillText(s.text||'',270,770);if(s.sub){g.fillStyle=YE;g.font='800 46px M';g.fillText(s.sub,270,836)}},
+};
+const BODY0=NF+NH;
+function shape(s){const c=document.createElement('canvas');c.width=540;c.height=960;const g=c.getContext('2d');DRAW[s.type](g,s);
+ const d=g.getImageData(0,0,540,960).data,px=[];for(let y=560;y<940;y++)for(let x=0;x<540;x++)if(d[(y*540+x)*4+3]>120)px.push(x,y);
+ const pos=new Float32Array(NB*3),col=new Float32Array(NB*3);
+ for(let j=0;j<NB;j++){const k=Math.floor(rnd()*px.length/2)*2,x=px[k],y=px[k+1],q=(y*540+x)*4;pos[j*3]=SX(x)+(rnd()-.5)*.015;pos[j*3+1]=SY(y)+(rnd()-.5)*.015;pos[j*3+2]=0.35+(rnd()-.5)*.12;col.set([d[q]/255,d[q+1]/255,d[q+2]/255],j*3)}
+ return {pos,col}}
+const HOME={pos:new Float32Array(NB*3),col:new Float32Array(NB*3)};for(let j=0;j<NB;j++){const o=(BODY0+j)*ST;HOME.pos.set([D[o],D[o+1],D[o+2]],j*3);HOME.col.set([D[o+3],D[o+4],D[o+5]],j*3)}
+const PH=[[0,HOME]];for(const s of CFG.scenes||[])PH.push([s.t,s.type==='home'?HOME:shape(s)]);
+
+// ---------- scatter field, dust, geometry ----------
+const ND=1500,F=new Float32Array(N*3),DL=new Float32Array(N),PP=new Float32Array(N);
+for(let i=0;i<N;i++){const r=3+rnd()*6,a=rnd()*6.283,h=(rnd()-.5)*12;F[i*3]=Math.cos(a)*r;F[i*3+1]=h;F[i*3+2]=Math.sin(a)*r-3;DL[i]=rnd();PP[i]=rnd()*6.283}
+const geo=new THREE.BufferGeometry(),pos=new Float32Array((N+ND)*3),col=new Float32Array((N+ND)*3),sz=new Float32Array(N+ND);
+for(let i=0;i<N;i++){const g=D[i*ST+6];sz[i]=g===2?.8+rnd()*.8:g===1?.75+rnd()*.35:.85+rnd()*.2}
+const DU=new Float32Array(ND*4);for(let j=0;j<ND;j++){DU[j*4]=(rnd()-.5)*14;DU[j*4+1]=(rnd()-.5)*16;DU[j*4+2]=-2-rnd()*8;DU[j*4+3]=rnd()*6.28;sz[N+j]=.4+rnd()*.8;col.set(rnd()<.2?[.5,.4,.15]:[0,.3,.38],(N+j)*3)}
+geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('sz',new THREE.BufferAttribute(sz,1));
+const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uS:{value:CFG.point_size||4.3}},vertexColors:true,
+ vertexShader:`attribute float sz;varying vec3 vC;uniform float uS;void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=uS*sz*(13.5/-mv.z);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`varying vec3 vC;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.0,d);a=a*a;gl_FragColor=vec4(vC*1.12,a*.42);}`});
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(540,960);R.setPixelRatio(1);document.body.prepend(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#0c0b0a');sc.add(new THREE.Points(geo,mat));
+const cam=new THREE.PerspectiveCamera(40,540/960,.1,100);
+const capEl=document.getElementById('cap');let lastCap=null;
+const headC=[0,(ly(10)+chinY)/2,(L0[1*3+2])-0.6];
+
+window.render=t=>{
+ const [mo,mw]=mouthAt(t),bk=blinkAt(t),br=browAt(t),sm=smileAt(t),nod=nodAt(t);
+ // 1) deform the landmark rig
+ for(let i=0;i<NL;i++){let x=L0[i*3],y=L0[i*3+1],z=L0[i*3+2];
+  y-=mo*(CFG.jaw||0.36)*WJ[i]; y-=mo*0.08*WLO[i]; y+=mo*0.045*WUP[i];
+  if(LIPS.has(i)){const dx=(x-cx)/hw;x+=dx*mw*0.035;z+=Math.max(0,-mw)*0.06*Math.exp(-dx*dx);
+   x+=Math.sign(x-cx)*sm*0.022*WC[i];y+=sm*0.04*WC[i]}
+  LMd[i*3]=x;LMd[i*3+1]=y;LMd[i*3+2]=z}
+ for(const i of CHEEK)LMd[i*3+1]+=sm*0.018;
+ for(const [u,l] of LID){const yu=L0[u*3+1],yl=L0[l*3+1],tg=yl*0.72+yu*0.28;LMd[u*3+1]=yu+(tg-yu)*bk;LMd[l*3+1]=yl+(tg-yl)*bk+sm*0.008}
+ for(const i of LIDSKIN)LMd[i*3+1]-=bk*0.012;
+ if(bk>0)for(const side of [0,1]){let m=0,c=0;for(const [u,l] of LID)if((L0[u*3]>cx)===!!side){m+=LMd[u*3+1];c++}m/=c;
+  for(const i of IRIS)if(i<NL&&(L0[i*3]>cx)===!!side)LMd[i*3+1]=L0[i*3+1]+(m-L0[i*3+1])*bk}
+ for(const i of BROW)LMd[i*3+1]+=br*0.035;for(const i of FORE)LMd[i*3+1]+=br*0.012;
+ // 2) head pose
+ const ry=0.06*Math.sin(t*0.6)+0.025*Math.sin(t*1.7),rx=0.02*Math.sin(t*1.1)-0.035*mo+0.03*nod;
+ const cry=Math.cos(ry),sry=Math.sin(ry),crx=Math.cos(rx),srx=Math.sin(rx);
+ const form=t<2.2,dis=cl((t-(CFG.dissolve_at||1e9))/0.8);
+ let pi=0;for(let p=0;p<PH.length;p++)if(t>=PH[p][0])pi=p;const P=PH[pi],Q=PH[Math.max(0,pi-1)],pk=t-P[0];
+ for(let i=0;i<N;i++){const o=i*ST;let x=D[o],y=D[o+1],z=D[o+2],cr=D[o+3],cg=D[o+4],cb=D[o+5];const grp=D[o+6],tri=D[o+7];
+  if(grp!==2){
+   if(tri>=0){const v=TR[tri],b0=D[o+8],b1=D[o+9],b2=1-b0-b1;
+    x=b0*LMd[v[0]*3]+b1*LMd[v[1]*3]+b2*LMd[v[2]*3];y=b0*LMd[v[0]*3+1]+b1*LMd[v[1]*3+1]+b2*LMd[v[2]*3+1];
+    const dz=b0*(LMd[v[0]*3+2]-L0[v[0]*3+2])+b1*(LMd[v[1]*3+2]-L0[v[1]*3+2])+b2*(LMd[v[2]*3+2]-L0[v[2]*3+2]);z+=dz;
+    if(MT.has(tri)){const f=1-0.75*mo;cr*=f;cg*=f;cb*=f}
+    else if(bk>0&&ET.has(tri)){const f=1-0.9*bk;cr*=f;cg*=f;cb*=f}}
+   else if(D[o+11]>0){const n=D[o+10],w=D[o+11];x+=(LMd[n*3]-L0[n*3])*w;y+=(LMd[n*3+1]-L0[n*3+1])*w}
+   if(grp===1){const hy=cl((y-headC[1])/2);x+=Math.sin(t*1.3+y*3+PP[i]*0.2)*0.006*hy}
+   // rotate face + hair about the head centre
+   const X=x,Y=y-headC[1],Z=z-headC[2];const x1=X*cry+Z*sry,z1=-X*sry+Z*cry;const y1=Y*crx-z1*srx,z2=Y*srx+z1*crx;x=x1;y=y1+headC[1];z=z2+headC[2];
+  } else {
+   const j=i-BODY0;const d=DL[i]*0.55;const k=pi===0?1:io((pk-d)/0.95);const A=Q[1],B=P[1];
+   x=A.pos[j*3]+(B.pos[j*3]-A.pos[j*3])*k;y=A.pos[j*3+1]+(B.pos[j*3+1]-A.pos[j*3+1])*k;z=A.pos[j*3+2]+(B.pos[j*3+2]-A.pos[j*3+2])*k;
+   const sw=Math.sin(k*Math.PI)*0.9;x+=Math.cos(PP[i]+t*2)*sw;z+=Math.sin(PP[i]+t*2)*sw;y+=Math.sin(PP[i]*2+t)*sw*0.3;
+   cr=A.col[j*3]+(B.col[j*3]-A.col[j*3])*k;cg=A.col[j*3+1]+(B.col[j*3+1]-A.col[j*3+1])*k;cb=A.col[j*3+2]+(B.col[j*3+2]-A.col[j*3+2])*k;
+   if(B!==HOME){const b=1+0.25*Math.sin(t*4+PP[i]);cr*=b;cg*=b;cb*=b}
+   else if(A===HOME||k>0.98){const wr=0.5*(1-sstep(RIG.chinY-1.5,RIG.chinY,y));const X=x;x=X*Math.cos(ry*wr)+(z-headC[2])*Math.sin(ry*wr)}
+  }
+  x+=Math.sin(t*2.3+PP[i])*0.0025;y+=Math.cos(t*2.1+PP[i])*0.0025;
+  if(form){const k=io((t-0.05-DL[i]*0.5)/1.1);const fx=F[i*3]+Math.sin(t*.5+PP[i])*.4,fy=F[i*3+1],fz=F[i*3+2];const sw=Math.sin(k*Math.PI)*1.3;
+   x=fx+(x-fx)*k+Math.cos(PP[i]+t*1.5)*sw;y=fy+(y-fy)*k;z=fz+(z-fz)*k+Math.sin(PP[i]+t*1.5)*sw;const ck=0.35+0.65*k;cr*=ck;cg*=ck;cb*=ck}
+  if(dis>0){const k=io(dis-DL[i]*0.3);x+=Math.cos(PP[i])*k*4;y+=k*(3+DL[i]*4);z+=Math.sin(PP[i])*k*3;const f=1-k;cr*=f;cg*=f;cb*=f}
+  pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;col[i*3]=cr;col[i*3+1]=cg;col[i*3+2]=cb}
+ for(let j=0;j<ND;j++){const q=(N+j)*3;pos[q]=DU[j*4]+Math.sin(t*.2+DU[j*4+3])*.6;pos[q+1]=((DU[j*4+1]+t*0.25+8)%16+16)%16-8;pos[q+2]=DU[j*4+2]}
+ geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;
+ // 3) camera keyframes: [t0,t1, dist0,dist1, ty0,ty1, orb0,orb1] (null = keep)
+ let dist=13.5,ty=0.15,orb=0;
+ for(const k of CFG.camera||[]){const [a,b]=k;if(t<a)continue;const u=io((t-a)/Math.max(0.01,b-a));
+  if(k[2]!=null)dist=k[2]+(k[3]-k[2])*u;if(k[4]!=null)ty=k[4]+(k[5]-k[4])*u;if(k[6]!=null)orb=k[6]+(k[7]-k[6])*u}
+ orb+=0.03*Math.sin(t*0.4);
+ cam.position.set(Math.sin(orb)*dist,ty+0.25,Math.cos(orb)*dist);cam.lookAt(0,ty,0);
+ R.render(sc,cam);
+ let cap='';for(const [a,b,s] of CFG.captions||[])if(t>=a&&t<b)cap=s;if(cap!==lastCap){capEl.innerHTML=cap;lastCap=cap}
+ capEl.style.opacity=CFG.dissolve_at&&t>CFG.dissolve_at?1-cl((t-CFG.dissolve_at)/0.4):1;
+};
+window.mouthAt=mouthAt;window.render(0);window.__ready=true;
+</script></body></html>
