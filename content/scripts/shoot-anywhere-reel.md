@@ -75,3 +75,13 @@ Walnut desk, laptop, a white coffee mug, a small cyan 4C tile as a desk object, 
 **Cover frame:** the desert shot at 1 s, with the "LIWA DUNES · 6:12 AM" label.
 **Posting time:** a weekday evening, about 7.30 pm Dubai time.
 **AI label:** on, on both platforms.
+
+## Stills, round 1 (13 Dec 2026, soul_2, 9:16, 2k, 0.12 credits each)
+| Location | Job id | Verdict |
+|---|---|---|
+| Liwa dunes | 37440cba-1dbb-4053-b753-9f3b462d6b36 | Keep. Good light, tie in the wind. Faint Apple logo on the laptop. |
+| Dubai Marina | 7ebdf388-f5a6-4592-80c3-093927227156 | Redo. Chin raised (breaks the avatar framing rule), large Apple logo, cappuccino and saucer instead of the white mug. |
+| Al Fahidi | 9b1782f9-ef1b-4dae-8f59-9d2cfdfaa4f2 | Redo. Chin raised, and the lane reads as a generic fort (battlements), not Al Fahidi wind towers. Apple logo. |
+| 4C House, night | fb5d478c-ec7a-4534-9e1a-126844246f0f | Keep with a note. Good framing and skyline. The sand is a heap and could be lighter; expression is flat, which the video can fix. |
+
+Fixes for the redo prompts: "plain unbranded matte-grey laptop, no logo"; "head level, chin slightly down"; for Al Fahidi, name the square wind towers with vertical slots, palm-frond (barasti) shades and arched wooden doors, and say "no battlements".
