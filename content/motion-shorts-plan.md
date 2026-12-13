@@ -61,6 +61,19 @@
 - **Music:** villain sting 0edf603a for the first 6.7 s. That track went silent after 6 s, so the second half reuses the engine track 48b8b40a.
 - **Build:** scratchpad/motion/villain (villain.html, rend.js)
 
+### Villain of the week #2: "The Shoot Bill" (13 Dec, waiting for Kunal)
+- **Length and size:** 14 s, 1080×1920, 24 fps, same format and timings as #1.
+- **Sequence:**
+  1. "▲ VILLAIN OF THE WEEK / THE SHOOT BILL." slams in and shakes.
+  2. An invoice slides in: "Photoshoot · 1 day". Studio hire, photographer, lighting crew, stylist and make-up, models and retouching tick in. The amounts are blacked out, so no prices are claimed. The invoice swells and a "DUE TODAY" stamp lands.
+  3. A month calendar: week 1 fills with seven near-identical crops from one shoot. "One shoot day. One week of posts. Then nothing." The empty weeks flash red.
+  4. "Its weakness?"
+  5. "Your content engine." The other 21 days fill with varied posts and the counter goes 7 → 28. Tiles are labelled as AI examples for fictional brands.
+  6. End card: 4C tile, 4C House, "AI content, without the slop.", "Defeat the villain. Book your package.", 4CHOUSE.COM, "AI-generated · Made by 4C House".
+- **Music:** episode 1's audio reused (sting, then engine track), -15 LUFS. No credits spent.
+- **Video:** Higgsfield media 9f1df6f1-2176-4454-864e-2dfd51b18bb9. **Build:** `templates/villain-of-the-week/`.
+- **Checks:** frames checked by eye; the stamp was moved onto the invoice and given a paper fill after it clashed with the red total bar. `tools/film-gate` isn't in the repo, so the film gate wasn't run.
+
 ### 3. Eid Al Etihad 55: "Belonging in Unity" greeting (1 Dec, waiting for Kunal; to post 2 Dec at 9am)
 - **Length and size:** 18 s, 1080×1920.
 - **Sequence:**
