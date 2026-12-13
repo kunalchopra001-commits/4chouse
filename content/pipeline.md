@@ -90,3 +90,4 @@ LinkedIn video: `LINKEDIN_UPLOAD_VIDEO` with the public Higgsfield URL, then `LI
   - A "v1 vs final" proof-of-process post goes out each week.
   - Weak posts are dropped, not posted to fill a slot.
 - **Details:** `content/brand-pov-2026-11-19.md`.
+| Sun 13 Dec, 8.55pm | IG, LinkedIn | Dubai fashion 5 KARAK CLUB YALLA LOUD + 6 EVERY BLOCK crew (prompt in caption) | https://www.instagram.com/p/Dg5WtyeoQMt/ · https://www.instagram.com/p/Dg5Wt0lFODX/ |
