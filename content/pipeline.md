@@ -71,6 +71,7 @@ Unused for later weeks: candy, fashion, travel, night cream, toothpaste, chocola
 | When (Dubai) | Platform | Post | Link |
 |---|---|---|---|
 | Mon 16 Nov, 5.40am | LinkedIn (Kunal) | L1 launch post with skydive reel (native video) | https://www.linkedin.com/feed/update/urn:li:ugcPost:7527908187799240704/ |
+| Sun 13 Dec, 6.55am | IG, LinkedIn, TikTok | Dubai fashion 1 SAHRA cover + 2 MARSA skyline (prompt in caption) | see content/schedule-2026-12-13.md |
 
 LinkedIn video: `LINKEDIN_UPLOAD_VIDEO` with the public Higgsfield URL, then `LINKEDIN_CREATE_VIDEO_POST` (Composio). Images: `LINKEDIN_CREATE_LINKED_IN_POST`.
 
