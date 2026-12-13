@@ -74,6 +74,7 @@ Unused for later weeks: candy, fashion, travel, night cream, toothpaste, chocola
 | Sun 13 Dec, 6.55am | IG, LinkedIn, TikTok | Dubai fashion 1 SAHRA cover + 2 MARSA skyline (prompt in caption) | see content/schedule-2026-12-13.md |
 | Sun 13 Dec, 10.50am | IG, LinkedIn, TikTok | Dubai fashion 3 Into The DUBAI + 4 MARSA MEN (prompt in caption) | see content/schedule-2026-12-13.md |
 | Sun 13 Dec, 3pm | IG Reel, TikTok | Villain of the week #2: The Shoot Bill | https://www.instagram.com/reel/Dg4sV9qIZag/ |
+| Sun 13 Dec, 8.55pm | IG, LinkedIn | Dubai fashion 5 KARAK CLUB YALLA LOUD + 6 EVERY BLOCK crew (prompt in caption) | https://www.instagram.com/p/Dg5WtyeoQMt/ · https://www.instagram.com/p/Dg5Wt0lFODX/ |
 
 LinkedIn video: `LINKEDIN_UPLOAD_VIDEO` with the public Higgsfield URL, then `LINKEDIN_CREATE_VIDEO_POST` (Composio). Images: `LINKEDIN_CREATE_LINKED_IN_POST`.
 
@@ -90,4 +91,3 @@ LinkedIn video: `LINKEDIN_UPLOAD_VIDEO` with the public Higgsfield URL, then `LI
   - A "v1 vs final" proof-of-process post goes out each week.
   - Weak posts are dropped, not posted to fill a slot.
 - **Details:** `content/brand-pov-2026-11-19.md`.
-| Sun 13 Dec, 8.55pm | IG, LinkedIn | Dubai fashion 5 KARAK CLUB YALLA LOUD + 6 EVERY BLOCK crew (prompt in caption) | https://www.instagram.com/p/Dg5WtyeoQMt/ · https://www.instagram.com/p/Dg5Wt0lFODX/ |
