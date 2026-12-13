@@ -61,7 +61,7 @@
 - **Music:** villain sting 0edf603a for the first 6.7 s. That track went silent after 6 s, so the second half reuses the engine track 48b8b40a.
 - **Build:** scratchpad/motion/villain (villain.html, rend.js)
 
-### Villain of the week #2: "The Shoot Bill" (13 Dec, waiting for Kunal)
+### Villain of the week #2: "The Shoot Bill" (13 Dec, posted)
 - **Length and size:** 14 s, 1080×1920, 24 fps, same format and timings as #1.
 - **Sequence:**
   1. "▲ VILLAIN OF THE WEEK / THE SHOOT BILL." slams in and shakes.
@@ -72,6 +72,7 @@
   6. End card: 4C tile, 4C House, "AI content, without the slop.", "Defeat the villain. Book your package.", 4CHOUSE.COM, "AI-generated · Made by 4C House".
 - **Music:** episode 1's audio reused (sting, then engine track), -15 LUFS. No credits spent.
 - **Video:** Higgsfield media 9f1df6f1-2176-4454-864e-2dfd51b18bb9. **Build:** `templates/villain-of-the-week/`.
+- **Posted** on Instagram as a Reel on 13 Dec at about 3pm Dubai: https://www.instagram.com/reel/Dg4sV9qIZag/ . TikTok form sent to Kunal (expires 4.44pm Dubai).
 - **Checks:** frames checked by eye; the stamp was moved onto the invoice and given a paper fill after it clashed with the red total bar. `tools/film-gate` isn't in the repo, so the film gate wasn't run.
 
 ### 3. Eid Al Etihad 55: "Belonging in Unity" greeting (1 Dec, waiting for Kunal; to post 2 Dec at 9am)
