@@ -61,3 +61,22 @@ Edit the `SYSTEM_PROMPT` section in `worker.js` in the Cloudflare editor and cli
   - the domain or phone can't be confirmed
   Use the trade licence (533880), a document showing the same address, the verified domain 4chouse.com and hello@4chouse.com.
 - Once the second number is live, the website's WhatsApp buttons (currently +971 52 453 4410, eight links in `index.html`) can point to it, if Kunal wants the AI to answer website enquiries.
+
+## 6. Website form auto-reply (added 13 Dec 2026)
+When someone sends the booking form on 4chouse.com, Formspree still emails hello@ as before. The same Apps Script now also:
+- logs the lead in a **Website leads** tab, including which ad they came from (utm tags);
+- emails them the booking link (https://calendar.app.google/R2B8xcipzy4drRqq7), the Instagram and showreel links, and WhatsApp.
+
+Safeguards: one reply per email address every 6 hours, at most 60 replies a day, and a hidden spam-trap field.
+
+The reply is sent from the Google account that **owns the script**, so it must be hello@4chouse.com. Open the lead sheet and check the owner (Share button, or File → Details).
+1. **If hello@ owns it:** Extensions → Apps Script → replace the code with the new `apps-script.gs`, keeping your own `SECRET` line → Save.
+   - Run `testWebsiteLead` once and allow the new "send email" permission. A test email arrives at hello@, and a row appears in "Website leads".
+   - Then Deploy → **Manage deployments** → pencil icon → Version: **New version** → Deploy.
+   - The web app URL stays the same, so the WhatsApp worker keeps working.
+2. **If another account owns it:** sign in as hello@4chouse.com, make a new Google Sheet, and paste the code (any `SECRET` text is fine).
+   - Run `testWebsiteLead`, then Deploy → New deployment → Web app: Execute as **Me**, Who has access **Anyone**.
+   - Use this new URL only for the website. The worker keeps its old URL.
+3. Send the web app URL to Claude. It goes into `AUTOREPLY_URL` in `index.html`; then redeploy the site.
+   - Until it's set, the site's thank-you screen still shows the "Pick a time" button.
+   - The auto-reply itself stays off until then.
