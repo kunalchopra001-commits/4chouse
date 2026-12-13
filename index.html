@@ -743,6 +743,12 @@
     .consent p a { color: var(--fg); }
     .consent-actions { display: flex; gap: 10px; }
     .consent .btn { min-height: 44px; padding: 0 20px; font-size: 0.78rem; }
+    @media (max-width: 600px) {
+      .consent { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); gap: 10px; padding: 12px 14px; }
+      .consent p { flex-basis: 100%; font-size: 0.8rem; line-height: 1.4; }
+      .consent-actions { width: 100%; }
+      .consent-actions .btn { flex: 1; }
+    }
 
     /* Scroll reveal: content stays visible if JS is off */
     .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms); }
@@ -930,7 +936,7 @@
     <div class="wrap">
       <h2 id="showreel-title">Made by the engine this month.</h2>
       <p class="lede">Every piece here was made with AI for a fictional brand, then checked frame by frame for anything that looks fake. Your brand gets the same treatment.</p>
-      <div class="reel-row">
+      <div class="reel-row" tabindex="0" role="region" aria-label="Showreel: scroll sideways for more videos">
         <figure class="reel"><video muted loop playsinline preload="none" loading="lazy" width="360" height="640" poster="assets/reel/coffee.webp" aria-label="Coffee being poured in a café"><source src="assets/reel/coffee.mp4" type="video/mp4"></video><figcaption>Café</figcaption></figure>
         <figure class="reel"><video muted loop playsinline preload="none" loading="lazy" width="360" height="640" poster="assets/reel/jewellery.webp" aria-label="Jewellery displayed in a boutique showcase"><source src="assets/reel/jewellery.mp4" type="video/mp4"></video><figcaption>Jewellery boutique</figcaption></figure>
         <figure class="reel"><video muted loop playsinline preload="none" loading="lazy" width="360" height="640" poster="assets/reel/sneaker.webp" aria-label="A sneaker in a product reveal"><source src="assets/reel/sneaker.mp4" type="video/mp4"></video><figcaption>Sneaker drop</figcaption></figure>

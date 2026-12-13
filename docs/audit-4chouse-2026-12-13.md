@@ -67,7 +67,9 @@ Checked against the **live site** (https://4chouse.com) as well as the repo. Liv
 ## Extra: Google Modern Web Guidance legacy-scan
 ✅ Ran on index, privacy and 404. 1 finding: `custom-text-decorations` at index.html:334. It's a false positive (a mobile-nav list separator, which the guide's Drop rule excludes).
 
-## Fix list (none applied yet; each needs Kunal's OK and a drag-and-drop redeploy)
+## Fix list
+Fixes 1, 2, 4 and 6 were made on 13 Dec, approved by Kunal. Re-check afterwards: axe on phone found 0 serious issues; the cookie banner on phones is 132 px tall; legacy-scan was unchanged. 👤 Deploy `4chouse-site-2026-12-13.zip`, then resubmit the sitemap in Search Console.
+
 1. Make the reel row keyboard-focusable (accessibility, serious).
 2. Settle the privacy URL: use `/privacy` in the canonical, sitemap and links (it matches Netlify Pretty URLs).
 3. Turn off the Netlify HUD script in Netlify settings (Kunal, no code change).
