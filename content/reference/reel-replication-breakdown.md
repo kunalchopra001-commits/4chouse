@@ -175,3 +175,54 @@ When Kunal compares a recreated shot with the original, score each item 1–5. U
 | Product | Bottle shape stays the same in every shot |
 
 We log each round's scores and fixes in this file, under a "Rounds" heading, and fold the lasting lessons into `content/google-flow-playbook.md`.
+
+---
+
+## Rounds
+
+### Round 1, 15 Dec 2026: Reel 1, shots 1–11 (28.4 s)
+
+Kunal's brief:
+- 30 s maximum, 16:9 at 480p (854×480, 24 fps).
+- No brand name, and a different bottle shape.
+- Solo violin score.
+- What's being tested: colour grade, edit rhythm and camera movement, all from prompts.
+
+**What we made**
+- **References** (GPT Image 2.5, medium, 2k):
+  - cinema man `6b79b3f1-5f72-47dc-ae4a-f904387402ea`;
+  - young man `979bc951-861d-447c-864a-43364c019a1e`;
+  - bottle `6bc3988f-5f15-4067-a9a2-d591ecc2fc84` (smoked-amber glass column with a black onyx obelisk stopper, no label).
+- **11 start frames**, the same model at 16:9. Shots 1, 4, 9 and 10 were re-rolled once to match the original's framing and grade more closely.
+- **11 clips:** Seedance 2.0 Mini, 480p, 4 s each (5 s for shot 5), with native audio off, from the start frames. Shot 11 used the frame as its *end* image, so the clip could open on the hat crown and reveal the hand (the hat wipe).
+- **Score:** ElevenLabs Music v2.5, solo violin, 30 s, mixed to -14 LUFS.
+- **Edit:** `content/reference/padrino-test/edit.sh`, with the in-points in `inpoints.txt`.
+  - Every cut lands on the original's cut time.
+  - Shot 6 (the countdown) plays at 2× speed to fit 2 s.
+  - Version A is graded by prompt only. Version B adds one grade over every shot: lifted blacks, rolled-off highlights, saturation 0.7, warm mids with teal shadows, a 28% screen-blend bloom, a slight blur and grain.
+- **Cost:** about 40 Higgsfield credits (1,200.33 down to 1,159.97).
+
+**Findings before Kunal's notes**
+- **Camera moves that worked from the prompt alone:**
+  - the push past the hand into the study (8);
+  - the sideways tracking walk (10);
+  - the hat-crown wipe to the hand (11), using `end_image`;
+  - the watch raised and lowered (5);
+  - the slow drift (3);
+  - the countdown changing 3, 2, 1 (6).
+- **Prompts alone don't reach the original's grade.**
+  - Image models come out clean, sharp and contrasty. The original has milky blacks, soft bloom and diffusion.
+  - Describing that in the prompt ("milky lifted blacks, soft") helped the stills but wasn't enough. A single added grade (version B) gets much closer.
+  - Rule from now on: prompt for the light (direction, source, haze), and do the grade (black level, bloom, diffusion) in post.
+- **Shot 4 still misses the framing.** The original is a moving side profile as he sits down. Ours is front-on and mostly still, and he faces the camera on two attempts.
+  - Next time, describe the camera position first: "camera to his left at seat height, he is in profile".
+- **Exterior colour went the wrong way.** The original's daylight is pale off-white. Ours came out flat green-grey (walk) and warm yellow (hat background).
+  - Next time, specify "pale, cool, bleached off-white daylight".
+- **Defects the independent review found:**
+  - The watch hand smears around 13.5 s.
+  - The fingers on the hat brim look rubbery at the end.
+  - The cinema man looks older in the wide (shot 4) than in the profile (shot 7). Same reference image, but a different angle and light.
+  - Fix: reuse the shot 7 frame as a second reference for the wides.
+- **Film gate:** amber. In-shot fast motion is 4.9%, against a 6% line. The opening 14 s are slow, but the original's opening is too, so that's faithful.
+
+**Kunal's notes:** _(to fill in)_
