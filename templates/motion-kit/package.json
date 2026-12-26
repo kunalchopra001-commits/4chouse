@@ -1,0 +1,6 @@
+{
+  "name": "4c-motion-kit",
+  "private": true,
+  "description": "4C House code-only motion workflow: shot sheet, Blender blocking, Three.js look (not part of the website deploy)",
+  "dependencies": { "playwright": "^1.50.0", "three": "^0.170.0" }
+}

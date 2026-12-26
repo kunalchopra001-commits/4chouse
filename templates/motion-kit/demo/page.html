@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Montserrat;src:url(/fonts/montserrat-latin.woff2);font-weight:100 900}@font-face{font-family:Inter;src:url(/fonts/inter-latin.woff2);font-weight:100 900}
+*{margin:0;box-sizing:border-box}body{width:540px;height:960px;background:#0c0b0a;overflow:hidden;position:relative;color:#fff;font-family:Inter}canvas{position:absolute;inset:0}
+#cap{position:absolute;left:28px;right:28px;top:136px;background:rgba(12,11,10,.8);border-radius:16px;padding:16px 20px}#cap b{display:block;font:800 29px/1.15 Montserrat;letter-spacing:-.02em}#cap b i{font-style:normal;color:#00d9ff}#cap span{display:block;font-size:19px;line-height:1.35;margin-top:6px;color:#ddd8d0}
+.tag{position:absolute;left:28px;font:700 16px Montserrat;padding:7px 14px;border-radius:99px;background:rgba(12,11,10,.85)}#t2{background:#00d9ff;color:#0c0b0a}#bar{position:absolute;left:28px;right:28px;top:124px;height:4px;border-radius:4px;background:#ffffff30}#bar i{display:block;height:100%;border-radius:4px;background:#00d9ff}
+</style><canvas id="o" width="540" height="960"></canvas><div id="bar"><i></i></div><div id="cap"><b></b><span></span></div><div class="tag" id="t1"></div><div class="tag" id="t2"></div>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import { build } from './scene.js'; import { PLAIN, FULL } from '/kit/lib/look.js'; import * as M from '/kit/lib/motion.js';
+const [shot, blk] = await Promise.all(['shot', 'blocking'].map(n => fetch(n + '.json').then(r => r.json()))); await document.fonts.load('900 40px Montserrat'); await document.fonts.load('400 20px Inter');
+const st = build(540, 960, shot), W = 540, H = 960, ctx = o.getContext('2d'), $ = q => document.querySelector(q), fps = shot.fps;
+const LOOK = [['', 'Plain 3D', 'Correct shapes, but it looks like a toy.'], ['textures', 'Textures', 'The surface gets a real material: brick, paving, cardboard.'], ['roughness_map', 'Roughness map', 'Says which spots are shiny (wet) and which are dull (dry).'], ['normal_map', 'Normal map', 'Fake bumps, so light catches every brick.'], ['ambient_occlusion', 'Ambient occlusion', 'Soft shadow in the gaps, so things sit on the ground.'], ['key_light', 'Key light', 'One main lamp. It sets the mood and the shadows.'], ['subsurface', 'Subsurface scattering', 'Light glows through thin things, like the paper lantern.'], ['emission_bloom', 'Emission and bloom', 'Signs and windows give off light, with a soft halo.'], ['planar_reflection', 'Planar reflection', 'The wet ground mirrors the scene.'], ['volumetric_light', 'Volumetric light', 'Haze in the air makes the lamp beam visible.'], ['depth_of_field', 'Depth of field', 'The subject stays sharp and the background goes soft.'], ['filmic_tone', 'Filmic tone', 'Film-like contrast: bright areas fade softly instead of clipping.']];
+const A = 20.4, STEP = A / 12, BL = 2.6, C = A + 6 * BL; // C = 36
+const cat = blk.objects.trolley.map(p => p[0]), swing = M.followThrough(cat.map((x, i) => i < 36.3 * fps + 2 ? -3.4 : x), fps, { length: .45, gain: .35 });
+const cam = (p, l, fov = 34) => { st.camera.position.set(...p); st.camera.lookAt(...l); st.camera.fov = fov; st.camera.updateProjectionMatrix(); };
+let size = ''; const fit = (w, h) => { if (size !== w + 'x' + h) { size = w + 'x' + h; st.resize(w, h); } };
+const range = (x0, x1, f, d = BL) => { const n = Math.round(d * fps) + 60, a = []; for (let i = 0; i < n; i++) a.push(M.lerp(x0, x1, f(i / fps))); return a; };
+const arrive = range(-1.5, .1, t => M.ease.out(M.prog(t, .15, 1.1))), sw = M.followThrough(arrive, fps, { length: .45, gain: .3 }), tl = M.followThrough(arrive, fps, { length: .2, gain: .3, damping: 1.1 });
+// six comparisons: title, plain sentence, scene(t, good)
+const wide = () => cam([.5, 1.15, 5.6], [.0, 1.12, 0], 31);
+const B = [
+ ['Easing', 'Starts and stops gently instead of one flat speed.', (t, g) => { wide(); const x = M.prog(t, .25, 1.9); st.pose(M.lerp(-1.05, 1.05, g ? M.ease.smooth(x) : x)); }],
+ ['Overshoot', 'Goes slightly too far, then settles. It feels heavy and alive.', (t, g) => { wide(); const x = M.prog(t, .25, 1.3); st.pose(M.lerp(-1.4, .15, g ? M.overshoot(x, 1.9) : x)); }],
+ ['Follow-through', 'Loose parts keep swinging after the body stops.', (t, g) => { wide(); const f = t * fps; st.pose(M.sample(arrive, f), g ? M.sample(sw, f) : 0, g ? M.sample(tl, f) : 0); }],
+ ['Parallax', 'Slide the camera: near things pass faster than far things.', (t, g) => { const k = M.lerp(-1, 1, M.ease.smooth(M.prog(t, 0, BL))); st.pose(.1); if (g) cam([1.0 + k * 1.5, 1.2, 5.2], [.55 + k * .25, 1.12, 0], 34); else { const yaw = -k * .1; cam([.9, 1.2, 5.2], [.9 - .06 * 5 - Math.sin(yaw) * 5.2, 1.12, 5.2 - Math.cos(yaw) * 5.2], 34); } }],
+ ['Whip pan', 'A very fast turn that hides the change to the next shot.', (t, g) => { st.pose(.0); const k = g ? M.whip(t, .95, .6) : +(t > 1.25); const a = [[.5, 1.15, 5.6], [0, 1.12, 0], 31], b = [[-.6, 1.7, 2.6], [-.5, 1.75, -1.3], 36]; if (!g) return cam(...(k ? b : a)); const u = k < .5 ? a : b, turn = (k < .5 ? k : k - 1) * 2.0; const d = [u[1][0] - u[0][0], u[1][2] - u[0][2]]; cam(u[0], [u[0][0] + d[0] * Math.cos(turn) - d[1] * Math.sin(turn), u[1][1], u[0][2] + d[0] * Math.sin(turn) + d[1] * Math.cos(turn)], u[2]); }],
+ ['Motion blur', 'Fast things smear, like in a real camera.', (t, g) => { wide(); const p = t % 1.3; st.pose(M.lerp(-2.6, 2.6, M.prog(p, .1, .95))); }],
+];
+const F = t => M.clamp(t * fps, 0, blk.frames - 1), at = t => blk.camera[Math.round(F(t))];
+const mix = t => { const a = blk.camera[Math.floor(F(t))], b = blk.camera[Math.min(blk.frames - 1, Math.floor(F(t)) + 1)], k = F(t) % 1; if (Math.abs(a.p[0] - b.p[0]) > .6) return a; return { p: a.p.map((v, i) => M.lerp(v, b.p[i], k)), q: a.q.map((v, i) => M.lerp(v, b.q[i], k)), fov: M.lerp(a.fov, b.fov, k), focus: M.lerp(a.focus, b.focus, k) }; };
+const grey = {}; const greyAt = async f => grey[f] ||= await new Promise(r => { const i = new Image; i.onload = () => r(i); i.onerror = () => r(null); i.src = 'blocking.fr/' + String(f).padStart(4, '0') + '.png'; });
+const text = (h, s, t0, t) => { $('#cap b').innerHTML = h; $('#cap span').textContent = s; const k = M.ease.out(M.prog(t, t0, .5)); $('#cap').style.transform = `translateY(${(1 - k) * 14}px)`; $('#cap').style.opacity = M.clamp(k * 1.5); };
+const tags = (a, b, y1 = 0, y2 = 0) => { t1.style.display = a ? '' : 'none'; t2.style.display = b ? '' : 'none'; t1.textContent = a; t2.textContent = b; t1.style.top = y1 + 'px'; t2.style.top = y2 + 'px'; };
+window.render = async t => {
+  $('#bar').style.display = t < A ? '' : 'none'; $('#cap').style.top = '136px';
+  if (t < A) { fit(W, H); tags('', ''); const i = Math.min(11, Math.floor(t / STEP)), u = (t - i * STEP) / STEP, l = { ...PLAIN }; for (let j = 1; j <= i; j++) l[LOOK[j][0]] = j < i ? 1 : M.clamp(u / .22);
+    st.set(l); st.pose(0); const end = A - .3, d = u2 => { const c = st.blenderCamera(mix(u2)); if (u2 > end) st.camera.rotateY(-M.ease.in(M.prog(u2, end, .3)) * 1.1); st.draw({ focus: c, time: u2 }); };
+    M.motionBlur(ctx, st.canvas, d, t, { samples: t > end ? 20 : 1 }); $('#bar i').style.width = (i + 1) / 12 * 100 + '%';
+    text(i ? `<i>${i}/11</i> ${LOOK[i][1]}` : 'Plain 3D', LOOK[i][2], i * STEP, t);
+  } else if (t < C) { fit(540, 480); st.set(FULL); const i = Math.min(5, Math.floor((t - A) / BL)), u = t - A - i * BL;
+    for (const g of [0, 1]) { const c2 = (window.half ||= [0, 1].map(() => { const c = document.createElement('canvas'); c.width = 540; c.height = 480; return c; }))[g], x = c2.getContext('2d');
+      const blur = g && (i === 5 || (i === 4 && u > 1 && u < 1.5)); M.motionBlur(x, st.canvas, v => { B[i][2](Math.max(0, v), g); st.draw({ focus: st.camera.position.z, time: t }); }, u, { samples: blur ? (i === 4 ? 20 : 10) : 1 }); ctx.drawImage(c2, 0, g * 480); }
+    ctx.fillStyle = '#0c0b0a'; ctx.fillRect(0, 477, 540, 6); $('#cap').style.top = '430px'; tags('Without', 'With', 130, 780); text(`<i>${i + 1}/6</i> ${B[i][0]}`, B[i][1], A + i * BL, t);
+  } else { fit(W, H); st.set(FULL); const wipe = M.ease.smooth(M.prog(t, 38.4, .9)), fast = t > 36.3 && t < 37.2;
+    M.motionBlur(ctx, st.canvas, v => { const f = st.blenderCamera(mix(Math.max(C, v))); const s = M.sample(swing, F(v)); st.pose(M.sample(cat, Math.max(F(v), Math.ceil(36.3 * fps))), s, s * 1.4); st.draw({ focus: f, time: v }); }, t, { samples: fast ? 8 : 1 });
+    const im = await greyAt(Math.round(F(t))), x = W * wipe; if (im && wipe < 1) { ctx.save(); ctx.beginPath(); ctx.rect(x, 0, W - x, H); ctx.clip(); ctx.drawImage(im, 0, 0, W, H); ctx.restore(); if (wipe > 0) { ctx.fillStyle = '#00d9ff'; ctx.fillRect(x - 2, 0, 4, H); } }
+    tags('', ''); const late = t > 38.85; text(late ? 'Final render' : 'Blender blocking', late ? 'Same camera, same timing, now with the full look on.' : 'Grey boxes first: lock the camera, timing and light.', late ? 38.85 : C, t);
+  }
+};
+window.__ready = true;
+</script>

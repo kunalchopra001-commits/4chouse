@@ -1,0 +1,41 @@
+{
+  "job": "motion-terms-demo",
+  "idea": "One night delivery outside a shop. Every look and motion term is switched on one at a time, so you can see what each word does.",
+  "fps": 24, "duration": 42, "size": [540, 960],
+  "motion": {
+    "easing": "use: every trolley and camera move eases in or out",
+    "overshoot": "use: the trolley rolls slightly past its mark, then settles",
+    "follow_through": "use: the lantern keeps swinging after the trolley stops",
+    "parallax": "use: camera slides sideways past the shop with the city far behind",
+    "whip_pan": "use: once, from the look half into the motion half, and in its own comparison",
+    "motion_blur": "use: half-frame shutter on the whip pans and the fast roll-in"
+  },
+  "look": {
+    "textures": "use: brick wall, paving and cardboard boxes",
+    "roughness_map": "use: puddles are shiny, dry paving is not",
+    "normal_map": "use: bricks and mortar catch the light",
+    "ambient_occlusion": "use: soft shadow under the trolley and between the boxes",
+    "key_light": "use: one warm street lamp from the upper right",
+    "subsurface": "use: light glows through the paper lantern",
+    "emission_bloom": "use: shop sign, window and city windows",
+    "planar_reflection": "use: the sign and trolley reflect in the wet ground",
+    "volumetric_light": "use: haze in the street lamp's beam",
+    "depth_of_field": "use: focus on the trolley, city goes soft",
+    "filmic_tone": "use: ACES curve so the lights do not clip"
+  },
+  "blocks": [
+    { "name": "trolley", "size": [0.95, 1.05, 0.6], "grey": 0.75, "keys": [
+      { "t": 0, "at": [0, 0, 0] }, { "t": 35, "at": [0, 0, 0], "ease": "hold" }, { "t": 36.3, "at": [-3.4, 0, 0], "ease": "hold" }, { "t": 38.1, "at": [0, 0, 0], "ease": "overshoot", "amount": 1.2 } ] },
+    { "name": "wall", "size": [5.2, 5, 0.4], "grey": 0.4, "at": [-1.9, 0, -1.5] },
+    { "name": "city1", "size": [3, 9, 3], "grey": 0.25, "at": [3.2, 0, -13] },
+    { "name": "city2", "size": [3, 14, 3], "grey": 0.2, "at": [6.8, 0, -19] },
+    { "name": "city3", "size": [3.4, 11, 3], "grey": 0.2, "at": [1.2, 0, -23] }
+  ],
+  "camera": { "focus": "trolley", "keys": [
+    { "t": 0, "at": [1.5, 1.25, 5.4], "look": [0.12, 1.36, 0], "lens": 46 },
+    { "t": 20.5, "at": [-1.0, 1.45, 4.9], "look": [0.2, 1.36, 0], "lens": 46, "ease": "smooth" },
+    { "t": 36, "at": [-2.2, 0.75, 5.0], "look": [-1.0, 1.2, 0], "lens": 40, "ease": "hold" },
+    { "t": 39.5, "at": [1.3, 1.2, 5.0], "look": [0.15, 1.36, 0], "lens": 46, "ease": "smooth" },
+    { "t": 42, "at": [1.45, 1.22, 4.8], "look": [0.15, 1.36, 0], "lens": 46, "ease": "smooth" } ] },
+  "key_light": { "at": [2.6, 4.6, 2.2], "look": [-0.1, 0.3, 0], "power": 900, "size": 0.25, "angle": 60 }
+}
