@@ -75,6 +75,7 @@ Unused for later weeks: candy, fashion, travel, night cream, toothpaste, chocola
 | Sun 13 Dec, 10.50am | IG, LinkedIn, TikTok | Dubai fashion 3 Into The DUBAI + 4 MARSA MEN (prompt in caption) | see content/schedule-2026-12-13.md |
 | Sun 13 Dec, 3pm | IG Reel, TikTok | Villain of the week #2: The Shoot Bill | https://www.instagram.com/reel/Dg4sV9qIZag/ |
 | Sun 13 Dec, 8.55pm | IG, LinkedIn | Dubai fashion 5 KARAK CLUB YALLA LOUD + 6 EVERY BLOCK crew (prompt in caption) | https://www.instagram.com/p/Dg5WtyeoQMt/ · https://www.instagram.com/p/Dg5Wt0lFODX/ |
+| Sun 27 Dec, 8.39pm | IG Reel, LinkedIn (Kunal) | "Why do you fear AI?" talking face made of 0s and 1s (50 s, code-built, AI label on). Higgsfield media ef7a3805-ed01-415e-af6c-a5de67cb5308 (.mp4), cover c5444345-0e1a-4f6b-b207-dd1988fe0579 (.jpg). TikTok not posted | https://www.instagram.com/reel/DhdYFOZPiz5/ · https://www.linkedin.com/feed/update/urn:li:ugcPost:7542992550912004096/ |
 
 LinkedIn video: `LINKEDIN_UPLOAD_VIDEO` with the public Higgsfield URL, then `LINKEDIN_CREATE_VIDEO_POST` (Composio). Images: `LINKEDIN_CREATE_LINKED_IN_POST`.
 
