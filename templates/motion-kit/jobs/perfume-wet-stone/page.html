@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>*{margin:0}body{width:540px;height:960px;background:#0c0b0a;overflow:hidden}</style><canvas id="o" width="540" height="960"></canvas>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import { build } from './scene.js'; import { FULL } from '/kit/lib/look.js';
+const [shot, blk] = await Promise.all(['shot', 'blocking'].map(n => fetch(n + '.json').then(r => r.json())));
+const st = build(540, 960, shot), ctx = o.getContext('2d'); st.set(FULL);
+window.render = t => { const f = Math.min(blk.frames - 1, Math.round(t * shot.fps)); st.pose(blk.objects.cap[f], blk.objects.drop[f]); const d = st.blenderCamera(blk.camera[f]); st.draw({ focus: d - .15, time: t }); ctx.drawImage(st.canvas, 0, 0); };
+window.__ready = true;
+</script>

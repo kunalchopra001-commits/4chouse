@@ -1,0 +1,50 @@
+{
+  "job": "perfume-wet-stone",
+  "idea": "One drop of water wakes up a perfume bottle on wet stone at sunset: drop, reveal, cap, glow, end card. 1 unit = 10 cm.",
+  "fps": 24, "duration": 15, "size": [540, 960],
+  "motion": {
+    "easing": "use: smooth glide in shot 2, soft landing on the pull-out",
+    "overshoot": "use: the cap lands, lifts a hair and settles",
+    "follow_through": "use: droplets on the glass slide a moment after the cap lands; ripples keep spreading",
+    "parallax": "use: shot 2 glides past close rocks with cliffs far behind",
+    "whip_pan": "skip: too aggressive for a calm fragrance film",
+    "motion_blur": "use: only on the falling drop and the cap"
+  },
+  "look": {
+    "textures": "use: layered dark slate",
+    "roughness_map": "use: wet film on the stone, drier high spots",
+    "normal_map": "use: chipped stone surface",
+    "ambient_occlusion": "use: gentle, under the bottle and slab",
+    "key_light": "use: low warm sun from behind left, so it shines through the glass",
+    "subsurface": "use: the amber perfume glows when the sun passes through it",
+    "emission_bloom": "use: very low, only on the brightest glints",
+    "planar_reflection": "use: bottle and sky glow mirrored in the water around the slab",
+    "volumetric_light": "use: thin mist in the sunbeam",
+    "depth_of_field": "use: strong, macro feel; focus on the bottle",
+    "filmic_tone": "use: ACES in the film; the end card is HTML, so brand cyan stays exact"
+  },
+  "blocks": [
+    { "name": "slab", "size": [3.0, 0.35, 2.0], "grey": 0.32, "at": [0, 0, 0] },
+    { "name": "bottle", "size": [0.84, 1.1, 0.4], "grey": 0.75, "at": [0, 0.35, 0] },
+    { "name": "neck", "size": [0.2, 0.16, 0.2], "grey": 0.6, "at": [0, 1.45, 0] },
+    { "name": "cap", "size": [0.4, 0.42, 0.4], "grey": 0.12, "keys": [
+      { "t": 0, "at": [0, 4.6, 0] }, { "t": 6.1, "at": [0, 4.6, 0], "ease": "hold" }, { "t": 7.4, "at": [0, 1.47, 0], "ease": "in" }, { "t": 7.56, "at": [0, 1.52, 0], "ease": "out" }, { "t": 7.76, "at": [0, 1.47, 0], "ease": "in" } ] },
+    { "name": "drop", "size": [0.06, 0.09, 0.06], "grey": 0.95, "keys": [
+      { "t": 0, "at": [-0.62, 1.75, 0.5] }, { "t": 0.85, "at": [-0.62, 0.35, 0.5], "ease": "in" }, { "t": 0.9, "at": [-0.62, -1, 0.5], "ease": "hold" } ] },
+    { "name": "rock_near_left", "size": [1.0, 0.55, 0.7], "grey": 0.2, "at": [-1.75, 0, 2.3] },
+    { "name": "rock_near_right", "size": [0.8, 0.5, 0.6], "grey": 0.2, "at": [1.5, 0, 1.9] },
+    { "name": "cliff_left", "size": [3.0, 4.6, 2.0], "grey": 0.18, "at": [-3.3, 0, -5.5] },
+    { "name": "cliff_right", "size": [3.0, 3.2, 2.0], "grey": 0.22, "at": [2.9, 0, -7.0] }
+  ],
+  "camera": { "keys": [
+    { "t": 0, "at": [-1.35, 0.62, 2.5], "look": [-0.38, 0.72, 0], "lens": 58 },
+    { "t": 2.4, "at": [-1.28, 0.58, 2.4], "look": [-0.38, 0.7, 0], "lens": 58, "ease": "linear" },
+    { "t": 2.42, "at": [-2.3, 0.75, 4.4], "look": [-0.35, 0.95, 0], "lens": 52, "ease": "hold" },
+    { "t": 6.0, "at": [0.9, 1.0, 4.3], "look": [0.0, 1.0, 0], "lens": 52, "ease": "smooth" },
+    { "t": 6.02, "at": [0.75, 1.85, 2.4], "look": [0.0, 1.5, 0], "lens": 52, "ease": "hold" },
+    { "t": 8.4, "at": [0.62, 1.8, 2.4], "look": [0.0, 1.47, 0], "lens": 52, "ease": "linear" },
+    { "t": 8.42, "at": [-0.7, 0.8, 2.6], "look": [0.0, 1.05, 0], "lens": 60, "ease": "hold" },
+    { "t": 11.6, "at": [-1.1, 1.15, 4.9], "look": [0.0, 1.15, 0], "lens": 56, "ease": "out" },
+    { "t": 15, "at": [-1.15, 1.2, 5.0], "look": [0.0, 1.15, 0], "lens": 56, "ease": "linear" } ], "focus": "bottle" },
+  "key_light": { "at": [-3.0, 3.4, -3.0], "look": [0, 0.8, 0], "power": 700, "size": 0.3, "angle": 60 }
+}
