@@ -191,3 +191,13 @@ Check the plan against all six, and again before delivery.
 - **Music:** `elevenlabs_music_v2_5` ignored second-by-second timing and returned near-silent stretches. Ask for a continuous 40 s piece, find its hits by measurement, and cut the best 15 s to the picture.
 - **A cap or lid landing:** keep the bounce tiny (about 0.01 units) and finished within 0.2 s. A bigger bounce shows the neck again and reads as floating.
 - **Reviews:** two independent reviews caught faults the maker missed (missing pump tube, ladder-shaped reflections). Always run the second one after fixes.
+
+## Lessons: talking face made of 0s and 1s (27 Dec 2026)
+- **Method:** render a 3D head tiny in Three.js (one small block of pixels per character cell), read the brightness back, and draw a 0 or 1 per cell from a pre-drawn digit sheet. Head: ICT FaceKit light (MIT), which has ready-made mouth, brow and eye shapes.
+- **Size:** deliver at 1080×1920. The digits blur at the usual 540×960.
+- **Shadow side:** give every skin cell a faint minimum digit. Skipping dark cells leaves ragged holes that look like a torn jaw.
+- **Teeth:** keep them flat and dim. Lit normally, they turn into a single bright fang when the head is turned.
+- **Head follows the camera:** let it reach about 74% of the camera angle, late, with the eyes arriving first. At 90% the camera move becomes invisible, because the face always looks front-on.
+- **Captions:** show the whole phrase dimmed and light each word as it is spoken. Words appearing in empty slots look off-centre.
+- **Free voice:** Kokoro TTS with a code-written score works when no credits should be spent. Check every line by transcription.
+- **Colours:** Kunal wants the face in cyan only, but the moving rainbow lettering kept on the end card, on "Your content engine." as on the website.
