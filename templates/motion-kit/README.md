@@ -79,7 +79,10 @@ The demo's blocking section also needs the grey frames: `block.py demo --from 36
 
 ## shot.json
 - Axes: x right, y up, z towards the viewer. Metres and seconds.
-- `blocks`: grey boxes with a `size` and either `at` or `keys`. Name them the same as the real objects.
+- `blocks`: grey shapes with a `size` and either `at` or `keys`. Name them the same as the real objects.
+- `shape`: `box`, `cylinder`, `tube`, `cone`, `cup`, `sphere` or `ring`. `parent` makes a part travel with another block (a spout on a kettle); `pivot` sets the hinge (a lid).
+- Keys can hold `turn`, `tilt`, `pitch` (degrees) and `grow` (1 = full size). Anything left out keeps its last value.
+- Check stills first: `block.py <job> --times 1,5,9 --samples 6`. For a brighter set, give `key_light` a `sky` value of about 0.75.
 - `camera.keys`: `at`, `look`, `lens` (24 wide, 50 normal, 85 close-up). `camera.focus` names the block to keep sharp.
 - `ease` on a key describes the move into it: `smooth`, `out`, `in`, `overshoot`, `whip`, `linear` or `hold` (a cut).
 - Each term is `"use: how"` or `"skip: why"`.
