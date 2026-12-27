@@ -2,14 +2,14 @@
 // usage: node render.js <job_dir> <page.html> <out.mp4> [fps]      full render (stops if the shot sheet is not finished)
 //        TIMES=1.5,4 node render.js <job_dir> <page.html> <outdir>  stills only
 // FROM=3 TO=8 re-renders only that section (seconds).
-// WORKERS=3 sets how many browsers share the frames. The job is served at /job/, this folder at /kit/, brand fonts at /fonts/.
+// WORKERS=3 sets how many browsers share the frames. The job is served at /job/, this folder at /kit/, brand fonts at /fonts/, the shared end card at /tpl/endcard.html.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'); const { execFileSync } = require('child_process');
 const { check } = require('./check.js');
 const [jobA, page, out, fpsA] = process.argv.slice(2); const JOB = path.resolve(jobA), KIT = __dirname;
 const S = JSON.parse(fs.readFileSync(path.join(JOB, 'shot.json'))); const fps = +(fpsA || S.fps), [W, H] = S.size || [540, 960];
 const THREE = path.resolve(path.dirname(require.resolve('three')), '..');
-const ROOTS = { kit: KIT, job: JOB, three: THREE, fonts: path.resolve(KIT, '../../assets/fonts') };
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const ROOTS = { kit: KIT, job: JOB, three: THREE, fonts: path.resolve(KIT, '../../assets/fonts'), tpl: path.resolve(KIT, '../particle-face'), site: path.resolve(KIT, '../..') };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
 async function open() {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: W, height: H } });

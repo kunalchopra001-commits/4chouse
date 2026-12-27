@@ -82,9 +82,9 @@ export function createStage(w, h, { ground = '#0c0b0a', exposure = 1.1 } = {}) {
         .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;\n#ifdef USE_ROUGHNESSMAP\nroughnessFactor = mix(roughness, texture2D(roughnessMap, vRoughnessMapUv).g, uRough);\n#endif`)
         // light travels through thin material: strongest where we look straight through it, deeper and redder at the edges
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ float thin = pow(saturate(dot(normal, normalize(vViewPosition))), 1.4); totalEmissiveRadiance += uSSS * uInside * mix(vec3(.55, .16, .05), vec3(1.), thin) * (.25 + thin); }`)
-        .replace('#include <opaque_fragment>', reflect ? `{ vec2 uv = vRefl.xy / vRefl.w + normal.xz * .015; float wet = 1. - smoothstep(.12, .8, roughnessFactor), sp = .003 + roughnessFactor * .02; vec3 c = vec3(0.);
-            for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) c += texture2D(tRefl, uv + vec2(float(i), float(j) * 2.) * sp).rgb;
-            float fres = .25 + .75 * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.); outgoingLight += min(c / 25., vec3(4.)) * wet * fres * uRefl; }\n#include <opaque_fragment>` : '#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', reflect ? `{ vec2 uv = vRefl.xy / vRefl.w + normal.xz * .015; float wet = 1. - smoothstep(.12, .8, roughnessFactor), sp = .003 + roughnessFactor * .02; vec3 c = vec3(0.); float tot = 0., lod = log2(max(1., sp * 3. * float(textureSize(tRefl, 0).y)));  // blurrier copies, so bright spots never repeat as bars
+            for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { float k = exp(-float(i * i + j * j) * .55); c += min(textureLod(tRefl, uv + vec2(float(i), float(j) * 2.) * sp, lod).rgb, vec3(1.6)) * k; tot += k; }
+            float fres = .25 + .75 * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.); outgoingLight += c / tot * wet * fres * uRefl; }\n#include <opaque_fragment>` : '#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'kit' + !!reflect; return m;
   }
@@ -92,7 +92,7 @@ export function createStage(w, h, { ground = '#0c0b0a', exposure = 1.1 } = {}) {
   // PLANAR REFLECTION: a second camera under the floor, mixed in only where the ground is wet
   let mirror = null, floor = null;
   function wetFloor({ size = 60, set, repeat = [24, 24], roughness = .8, color } = {}) {
-    const g = new THREE.PlaneGeometry(size, size); mirror = new Reflector(g, { textureWidth: w / 2, textureHeight: h / 2, multisample: 0, clipBias: .003 });
+    const g = new THREE.PlaneGeometry(size, size); mirror = new Reflector(g, { textureWidth: w / 2, textureHeight: h / 2, multisample: 0, clipBias: .003 }); Object.assign(mirror.getRenderTarget().texture, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     mirror.rotation.x = -Math.PI / 2; mirror.updateMatrixWorld(); floor = new THREE.Mesh(g, surface({ set, repeat, roughness, color, reflect: mirror }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor); return floor;
   }
@@ -105,8 +105,9 @@ export function createStage(w, h, { ground = '#0c0b0a', exposure = 1.1 } = {}) {
       fragmentShader: 'uniform float k, time; uniform vec3 c; varying vec3 n, v, p; varying float d; void main(){ float e = pow(abs(dot(normalize(n), normalize(v))), 2.2); float haze = .8 + .2 * sin(p.x * 5. + time * .7) * sin(p.y * 3. - time * .5 + p.z * 4.); gl_FragColor = vec4(c * k * e * haze * pow(1. - d, 1.4) * smoothstep(0., .45, d), 1.); }' });
     const o = new THREE.Mesh(g, m); o.position.copy(a); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), b.clone().sub(a).normalize()); o.userData.power = power; beams.push(o); scene.add(o); return o;
   }
-  // Beams are light, not objects: hide them while AO and focus measure the scene.
-  const solidOnly = pass => { const r = pass.render.bind(pass); pass.render = (...a) => { beams.forEach(b => b.visible = false); r(...a); beams.forEach(b => b.visible = L.volumetric_light > 0); }; return pass; };
+  // Beams are light, not objects: hide them while AO and focus measure the scene. Add flat see-through effects (ripples, glints) to stage.fx for the same reason.
+  const fx = [];
+  const solidOnly = pass => { const r = pass.render.bind(pass); pass.render = (...a) => { const on = fx.filter(o => o.visible); on.forEach(o => o.visible = false); beams.forEach(b => b.visible = false); r(...a); on.forEach(o => o.visible = true); beams.forEach(b => b.visible = L.volumetric_light > 0); }; return pass; };
 
   const composer = new EffectComposer(renderer); const ao = solidOnly(new GTAOPass(scene, camera, w, h)), dof = solidOnly(new BokehPass(scene, camera, { focus: 5, aperture: .004, maxblur: .012 })), bloom = new UnrealBloomPass(new THREE.Vector2(w, h), .5, .55, 1), tone = new OutputPass();
   ao.updateGtaoMaterial({ radius: .35, distanceExponent: 1.4, thickness: 1, scale: 1.2, samples: 12 });
@@ -133,5 +134,5 @@ export function createStage(w, h, { ground = '#0c0b0a', exposure = 1.1 } = {}) {
   // Camera from Blender's blocking.json
   function blenderCamera(c) { camera.position.fromArray(c.p); camera.quaternion.fromArray(c.q); camera.fov = c.fov; camera.updateProjectionMatrix(); return c.focus; }
   resize(w, h); set(PLAIN);
-  return { THREE, renderer, scene, camera, key, hemi, fill, opt, surface, wetFloor, beam, set, draw, resize, blenderCamera, canvas: renderer.domElement };
+  return { THREE, renderer, scene, camera, key, hemi, fill, opt, surface, wetFloor, beam, fx, set, draw, resize, blenderCamera, canvas: renderer.domElement };
 }

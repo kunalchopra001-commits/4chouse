@@ -1,9 +1,29 @@
-<!doctype html><meta charset="utf-8"><style>*{margin:0}body{width:540px;height:960px;background:#0c0b0a;overflow:hidden}</style><canvas id="o" width="540" height="960"></canvas>
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Montserrat;src:url(/fonts/montserrat-latin.woff2);font-weight:100 900}
+*{margin:0;box-sizing:border-box}body{width:540px;height:960px;background:#0c0b0a;overflow:hidden;position:relative}canvas,iframe{position:absolute;inset:0;border:0}
+.x{position:absolute;left:36px;right:36px;top:136px;text-align:center;color:#fff;font:800 36px/1.12 Montserrat;letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.6);opacity:0}
+</style><canvas id="o" width="540" height="960"></canvas><div class="x">Your product.</div><div class="x">No studio.<br>No film crew.</div><div class="x">Every frame<br>built in code.</div><iframe id="end" src="/tpl/endcard.html" width="540" height="960"></iframe>
 <script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
 <script type="module">
-import { build } from './scene.js'; import { FULL } from '/kit/lib/look.js';
-const [shot, blk] = await Promise.all(['shot', 'blocking'].map(n => fetch(n + '.json').then(r => r.json())));
-const st = build(540, 960, shot), ctx = o.getContext('2d'); st.set(FULL);
-window.render = t => { const f = Math.min(blk.frames - 1, Math.round(t * shot.fps)); st.pose(blk.objects.cap[f], blk.objects.drop[f]); const d = st.blenderCamera(blk.camera[f]); st.draw({ focus: d - .15, time: t }); ctx.drawImage(st.canvas, 0, 0); };
+import { build } from './scene.js'; import { FULL } from '/kit/lib/look.js'; import * as M from '/kit/lib/motion.js';
+const [shot, blk] = await Promise.all(['shot', 'blocking'].map(n => fetch(n + '.json').then(r => r.json()))); await document.fonts.load('800 36px Montserrat');
+const st = build(540, 960, shot), ctx = o.getContext('2d'), fps = shot.fps, N = blk.frames - 1, END = 11.6; st.set(FULL);
+const card = document.getElementById('end').contentWindow; while (!card.__ready) await new Promise(r => setTimeout(r, 50));
+const cuts = [2.42, 6.02, 8.42].map(t => Math.ceil(t * fps - 1e-6)), shotOf = f => cuts.filter(c => f >= c).length;
+// the real logo file, not a redrawn tile
+const tile = card.document.getElementById('t'); tile.innerHTML = '<img src="/site/icon-512.png" width="92" height="92" style="display:block;border-radius:24px">'; tile.style.background = 'none'; tile.style.borderRadius = '24px'; await tile.firstChild.decode();
+Object.assign(card.document.getElementById('foot').style, { color: '#a9a9a9', fontSize: '14px' });
+// blurred moments fall between frames: blend Blender's neighbours, but never across a cut
+const mix = (a, b, k) => a.map((v, i) => M.lerp(v, b[i], k));
+const at = (t, home) => { let f = M.clamp(t * fps, 0, N), i = Math.floor(f), j = Math.min(N, i + 1); if (shotOf(i) !== home) i = j; if (shotOf(j) !== home) j = i; return [i, j, f % 1]; };
+const draw = home => t => { const [i, j, k] = at(t, home), a = blk.camera[i], b = blk.camera[j], O = blk.objects;
+  const hold = O.drop[j][1] < -.5 ? O.drop[i] : mix(O.drop[i], O.drop[j], k); st.pose(mix(O.cap[i], O.cap[j], k), hold); st.time(t);
+  const d = st.blenderCamera({ p: mix(a.p, b.p, k), q: mix(a.q, b.q, k), fov: M.lerp(a.fov, b.fov, k), focus: M.lerp(a.focus, b.focus, k) }); st.draw({ focus: d - .15, time: t }); };
+const X = [...document.querySelectorAll('.x')], T = [[3.3, 5.8], [6.35, 8.3], [9.6, 11.55]];
+window.render = t => {
+  if (t < END + .5) { const quick = (t > .35 && t < .92) || (t > 6.95 && t < 7.7); M.motionBlur(ctx, st.canvas, draw(shotOf(Math.round(t * fps))), t, { samples: t > 6.95 && t < 7.5 ? 28 : quick ? 10 : 1 }); }
+  X.forEach((e, i) => { const a = M.ease.out(M.prog(t, T[i][0], .7)), b = M.prog(t, T[i][1] - .25, .25); e.style.opacity = Math.min(1, a * 1.3) * (1 - b); e.style.transform = `translateY(${(1 - a) * 28}px)`; });
+  const e = document.getElementById('end'); e.style.opacity = M.ease.smooth(M.prog(t, END, .45)); e.style.display = t > END ? '' : 'none'; if (t > END) card.render(Math.max(0, t - END - .2) * 1.5);
+};
 window.__ready = true;
 </script>

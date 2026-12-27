@@ -180,3 +180,14 @@ Check the plan against all six, and again before delivery.
   - On a blink, move the iris landmarks with the lids and dim the eye triangles; otherwise a white slit shows.
   - At a 330 px face width the jaw needs about 0.36 world units of travel to read as speech.
 - **Loudness:** after `loudnorm I=-14` on a music-only track, don't add the extra +1.5 dB and limiter: it came out at -11 LUFS. Use loudnorm alone.
+
+## Lessons: perfume on wet stone, first full motion-kit film (27 Dec 2026)
+- Job folder: `templates/motion-kit/jobs/perfume-wet-stone/`. Copy it for any bottle or product on stone.
+- **See-through effects** (ripples, glints) must be pushed to `stage.fx`. Otherwise the shading and focus passes treat them as solid and cut a hard strip out of whatever is behind.
+- **Labels on glass:** make the label material `transparent: true`, or the glass shows a second, shifted copy of it.
+- **Liquid:** flatten the top of the liquid shape. A fully rounded block looks like a solid lump inside the bottle.
+- **Motion blur** on a big fast object needs about 28 samples; 8 shows stacked copies. Use the high count only for those frames.
+- **Logo on the end card:** use `icon-512.png`. `favicon.svg` loses its Montserrat font when loaded as an image.
+- **Music:** `elevenlabs_music_v2_5` ignored second-by-second timing and returned near-silent stretches. Ask for a continuous 40 s piece, find its hits by measurement, and cut the best 15 s to the picture.
+- **A cap or lid landing:** keep the bounce tiny (about 0.01 units) and finished within 0.2 s. A bigger bounce shows the neck again and reads as floating.
+- **Reviews:** two independent reviews caught faults the maker missed (missing pump tube, ladder-shaped reflections). Always run the second one after fixes.
