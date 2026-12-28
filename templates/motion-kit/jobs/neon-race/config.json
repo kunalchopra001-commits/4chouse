@@ -1,0 +1,18 @@
+{
+  "gates": [
+    { "line1": "NEW", "line2": "WEBSITE", "color": "#00d9ff", "shape": "site" },
+    { "line1": "REELS", "line2": "", "color": "#ff4d6d", "shape": "reel" },
+    { "line1": "TIKTOKS", "line2": "", "color": "#e05bff", "shape": "tik" },
+    { "line1": "FACEBOOK", "line2": "", "color": "#4d8dff", "shape": "fb" },
+    { "line1": "CHATBOT", "line2": "AUTOMATION", "color": "#3ddc84", "shape": "chat" },
+    { "line1": "LEAD", "line2": "GENERATION", "color": "#ffd60a", "shape": "lead" }
+  ],
+  "end": {
+    "name": "4C House",
+    "small": "OF ADVERTISING",
+    "headline": "Your content engine.",
+    "services": "Websites · Reels · Social · Chatbots · Leads",
+    "ask": "Book your package",
+    "link": "4CHOUSE.COM"
+  }
+}

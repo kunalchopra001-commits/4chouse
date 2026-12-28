@@ -203,6 +203,7 @@ Check the plan against all six, and again before delivery.
 - **Colours:** Kunal wants the face in cyan only, but the moving rainbow lettering kept on the end card, on "Your content engine." as on the website.
 
 ## Lessons: neon race, a long 3D ride in code (28 Dec 2026)
+- **Template:** `templates/motion-kit/jobs/neon-race/` (README inside). Gate words, colours and end-card text are in `config.json`; a different logo needs its own tracing.
 - **Ending on the logo:** trace the real logo file into outlines and a distance map, then build the track deck from that. A thin road that only "spells" 4C looked wrong and incomplete to Kunal. An intricate multi-level interchange around it, with the edges lighting up behind the bikes, is what he asked for.
 - **Logo handover:** end the camera exactly where the lit letters overlap the logo tile, dissolve to the tile, then shrink it to its end-card place.
 - **Motion blur in one extra pass:** smear each pixel along its path using the depth buffer and the camera at shutter open and close. It is far cheaper than averaging many renders, which showed stripes. Draw the hero objects and any words sharp on top afterwards.
