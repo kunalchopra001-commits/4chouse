@@ -201,3 +201,13 @@ Check the plan against all six, and again before delivery.
 - **Captions:** show the whole phrase dimmed and light each word as it is spoken. Words appearing in empty slots look off-centre.
 - **Free voice:** Kokoro TTS with a code-written score works when no credits should be spent. Check every line by transcription.
 - **Colours:** Kunal wants the face in cyan only, but the moving rainbow lettering kept on the end card, on "Your content engine." as on the website.
+
+## Lessons: neon race, a long 3D ride in code (28 Dec 2026)
+- **Ending on the logo:** trace the real logo file into outlines and a distance map, then build the track deck from that. A thin road that only "spells" 4C looked wrong and incomplete to Kunal. An intricate multi-level interchange around it, with the edges lighting up behind the bikes, is what he asked for.
+- **Logo handover:** end the camera exactly where the lit letters overlap the logo tile, dissolve to the tile, then shrink it to its end-card place.
+- **Motion blur in one extra pass:** smear each pixel along its path using the depth buffer and the camera at shutter open and close. It is far cheaper than averaging many renders, which showed stripes. Draw the hero objects and any words sharp on top afterwards.
+- **Reflections:** give each hero object an environment map tinted with its own colour. One shared map made the cyan bike look orange.
+- **Fly-through objects:** hide a gate as soon as the camera has passed it. When the camera pulled back through one, it made a one-frame white flash that contact sheets missed. Scan every frame against its neighbours before delivery.
+- **Low chase cameras:** keep the lens above light trails, or the trail turns into a flat wedge across the sky.
+- **Where two roads split:** start the second road while it still lies exactly on the first, and hide edge lines inside the overlap. Starting it at the fork leaves square-cut ends.
+- **Music in code:** put the gates on bar lines (160 bpm, 1.5 s a bar) so every hit lands on the beat.
