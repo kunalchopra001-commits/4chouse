@@ -76,6 +76,7 @@ Unused for later weeks: candy, fashion, travel, night cream, toothpaste, chocola
 | Sun 13 Dec, 3pm | IG Reel, TikTok | Villain of the week #2: The Shoot Bill | https://www.instagram.com/reel/Dg4sV9qIZag/ |
 | Sun 13 Dec, 8.55pm | IG, LinkedIn | Dubai fashion 5 KARAK CLUB YALLA LOUD + 6 EVERY BLOCK crew (prompt in caption) | https://www.instagram.com/p/Dg5WtyeoQMt/ · https://www.instagram.com/p/Dg5Wt0lFODX/ |
 | Sun 27 Dec, 8.39pm | IG Reel, LinkedIn (Kunal) | "Why do you fear AI?" talking face made of 0s and 1s (50 s, code-built, AI label on). Higgsfield media ef7a3805-ed01-415e-af6c-a5de67cb5308 (.mp4), cover c5444345-0e1a-4f6b-b207-dd1988fe0579 (.jpg). TikTok not posted | https://www.instagram.com/reel/DhdYFOZPiz5/ · https://www.linkedin.com/feed/update/urn:li:ugcPost:7542992550912004096/ |
+| Tue 29 Dec, 3.02am | IG Reel, LinkedIn (Kunal) | Neon race: two bikes, six service gates, track lights up into the 4C logo (25 s, code-built picture and music, AI label on for IG). Higgsfield media 5b73d57b-565e-4743-b5ee-a29cd1e9f5f4 (.mp4), cover 3293aa00-1c68-430e-8d79-341eef88973f (.jpg). TikTok not posted | https://www.instagram.com/reel/DhgosmAhBIX/ · https://www.linkedin.com/feed/update/urn:li:ugcPost:7543451281269497856/ |
 
 LinkedIn video: `LINKEDIN_UPLOAD_VIDEO` with the public Higgsfield URL, then `LINKEDIN_CREATE_VIDEO_POST` (Composio). Images: `LINKEDIN_CREATE_LINKED_IN_POST`.
 

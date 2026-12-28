@@ -211,3 +211,4 @@ Check the plan against all six, and again before delivery.
 - **Low chase cameras:** keep the lens above light trails, or the trail turns into a flat wedge across the sky.
 - **Where two roads split:** start the second road while it still lies exactly on the first, and hide edge lines inside the overlap. Starting it at the fork leaves square-cut ends.
 - **Music in code:** put the gates on bar lines (160 bpm, 1.5 s a bar) so every hit lands on the beat.
+- **Result:** Kunal called it "perfect", and said the music made it better than he imagined. A code-written score with a hit on each beat of the story is a proven free option for fast, instrumental reels.
