@@ -1,6 +1,6 @@
 ---
 name: motion-video
-description: Standing workflow for every motion video, animation, reel, end card, explainer or animated graphic for 4C House or its clients. Use it whenever the user asks for any moving visual, before choosing how to build it. It checks whether lemo-opuscar, GSAP, Remotion or Three.js (the four approved toolkits) would make a better video, then applies the 4C House brand book.
+description: Standing workflow for every motion video, animation, reel, end card, explainer or animated graphic for 4C House or its clients. Use it whenever the user asks for any moving visual, before choosing how to build it. It checks whether lemo-opuscar, GSAP, Remotion or Three.js (the four approved toolkits) would make a better video, then runs the motion-kit workflow (shot sheet, Blender blocking, look, motion polish) and applies the 4C House brand book.
 ---
 
 # Motion video: standard setting
@@ -48,6 +48,23 @@ Read `brand/4C-House-Brand-Book.md` and follow it. In short:
 - Label AI-generated footage; AI people are never shown as real customers; only approved claims; no other company's branding.
 - **Every reel goes out with sound** (Kunal, 18 Nov 2026: reels with sound get more views). Make a track with `elevenlabs_music_v2_5`, mix it to about -14 LUFS with a short fade-out, and check it before posting. Food reels get a signature a cappella "Mmm" hum in a voice that suits the dish (the burger's baritone blues hum started the series); other reels get a short instrumental that fits the product. Keep busy sound effects out.
 - Vertical 1080×1920 for reels unless told otherwise; keep text in the safe area.
+
+## Step 2b: The motion-kit workflow (required for every code-built video)
+
+Kunal asked on 26 Dec 2026 that every code-only animation goes through this. The kit is `templates/motion-kit/`; read its README before building.
+
+1. **Shot sheet first.** Write `shot.json` with a "use: how" or "skip: why" decision for all 17 terms:
+   - Motion: easing, overshoot, follow-through, parallax, whip pan, motion blur.
+   - Look: textures, roughness map, normal map, ambient occlusion, key light, subsurface scattering, emission and bloom, planar reflection, volumetric light, depth of field, filmic tone.
+   - Run `node templates/motion-kit/check.js <job>/shot.json`. It must pass before any full render, whichever toolkit builds the video (GSAP, Remotion, lemo-opuscar or Three.js).
+2. **Block it in Blender** (any 3D shot, or any continuous camera move): `block.py` turns the shot sheet into a grey-box video plus the exact camera data. Show Kunal the grey version and agree the camera and timing before adding any look.
+3. **Build the look** with `lib/look.js`, reading the camera from `blocking.json`. Never re-create the camera by hand.
+4. **Polish the motion** with `lib/motion.js`. It also works for flat 2D and GSAP pages. Flat pieces skip the Blender step and most look terms, but never easing.
+5. **Render, then run the Step 5 quality gates.**
+
+**Talking to Kunal about it:** he is new to these words. Use the plain meaning with the term in brackets, e.g. "the lantern keeps swinging after it stops (follow-through)". Translate his plain requests into terms with the README table. In the plan, name only the 2 or 3 terms that carry the video, not all 17.
+
+**Restraint:** deciding on a term doesn't mean using it. "Skip" with a good reason is a proper answer, and the camera rules in Step 5 still apply (whip pans only for reveals and punchlines).
 
 ## Step 3: Standard output specs (approved by Kunal, November 2026)
 
