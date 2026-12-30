@@ -1,7 +1,7 @@
 {
   "job": "one-photo-whole-campaign-perfume",
   "idea": "Reel 6 of 10. One product photo of a fictional oud perfume, RAMLA, becomes a whole campaign in one continuous camera move: studio sweep, push into the label macro, pull out onto terracotta, whip to wet black stone, match cut and pull out over a field of bottles in the dunes, tilted cap macro with sun flare, whip to a dune crest at golden hour, logo lockup, 4C end card. The bottle is a code-drawn stand-in; the final uses AI stills made from one real product photo. Format inspired by a one-photo-to-campaign reel; brand, scenes and words are our own.",
-  "fps": 24, "duration": 24.8, "size": [540, 960],
+  "fps": 24, "duration": 25.0, "size": [540, 960],
   "motion": {
     "easing": "use: smooth camera on holds, ease.in on the push into the label, ease.out on the pull back out",
     "overshoot": "use: caption words land slightly big and settle; the 4C tile pops on the end card",

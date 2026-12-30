@@ -13,7 +13,7 @@ canvas{position:absolute;inset:0}
 #cap i{font:italic 500 30px I;color:#fff}
 </style></head><body>
 <canvas id="cv" width="540" height="960"></canvas>
-<div id="lab"></div><div id="cap"></div><div id="tag">ANIMATIC · AI STORYBOARD STILLS</div>
+<div id="lab"></div><div id="cap"></div><div id="tag">AI-GENERATED · 4C HOUSE</div>
 <script type="module">
 import { ease, overshoot, prog, clamp, lerp } from '/kit/lib/motion.js';
 import { mountEndCard, drawNetwork } from '/kit/jobs/shared/endcard.js';
@@ -48,14 +48,14 @@ const SH = {
 // ---- edit: [shot or 'black', seconds, caption]. *word* = Inter italic connector ----
 const EDIT = [
   ['karak', 1.2, '*most*'], ['falcon', 1.0, 'AI content'], ['taxi', 1.1, '*looks like*'], ['black', 0.9, 'AI.'],
-  ['slop1', 0.8, 'fake emotions.'], ['slop2', 0.8, 'jerky moves.'], ['slop3', 0.8, 'fake steam.'], ['slop4', 0.8, 'giant products.'], ['slop5', 0.85, 'wrong accents.'],
-  ['black', 1.6, '*your* customers *can* tell.'],
+  ['slop1', 0.8, 'fake emotions.'], ['slop2', 0.8, 'jerky moves.'], ['slop3', 0.8, 'fake steam.'], ['slop4', 0.8, 'giant products.'], ['slop5', 2.2, 'wrong accents.'],
+  ['black', 1.4, '*your* customers *can* tell.'],
   ['tailor', 1.2, '*so we fix it*'], ['creek', 1.2, '*with* direction.'], ['black', 0.8, '*shot by* shot.'],
-  ['souk', 0.9, 'real light.'], ['barber', 0.9, 'real places.'], ['chef', 0.9, '*your* products.'], ['abra', 0.9, '*your* people.'], ['spice', 1.25, '*your* voice.'],
-  ['perfumer', 1.2, '*every frame*'], ['skater', 1.0, 'directed.'], ['difc', 1.0, 'checked'], ['dhow', 1.0, '*by* hand'], ['karak2', 1.5, '*before you* see it.'],
-  ['falcon2', 1.1, 'made every week.'], ['taxi2', 1.1, 'posted for you.'],
-  ['black', 1.4, 'AI content,'], ['black', 1.8, 'without the slop.', 'glow'],
-  ['tailor2', 1.1, '*from*'], ['skyline', 1.4, 'AED 1,000 *a month.*'],
+  ['souk', 0.85, 'real light.'], ['barber', 0.85, 'real places.'], ['chef', 0.85, '*your* products.'], ['abra', 0.9, '*your* people.'], ['spice', 1.25, '*your* voice.'],
+  ['perfumer', 1.0, '*every frame*'], ['skater', 1.0, 'directed.'], ['difc', 1.0, 'checked'], ['dhow', 1.0, '*by* hand'], ['karak2', 1.35, '*before you* see it.'],
+  ['falcon2', 0.95, 'made every week.'], ['taxi2', 0.95, 'posted for you.'],
+  ['black', 1.25, 'AI content,'], ['black', 1.8, 'without the slop.', 'glow'],
+  ['tailor2', 1.0, '*from*'], ['skyline', 1.3, 'AED 1,000 *a month.*'],
 ];
 const END = 6.5;
 // in-shot action at a moment u (0-1) of the cut: sweep = light/steam/neon crosses fast; enter = subject arrives with overshoot; snap = quick 12% punch-in
@@ -66,17 +66,20 @@ let acc = 0; const CUTS = EDIT.map(([k, d, c, st], i) => { const o = { k, d, c, 
 const ENDT = acc;
 
 const IMG = {};
+// AI video clips (Seedance 2.0 mini, 720p): frames in clips/<shot>/NNN.jpg, already trimmed and speed-ramped; [speed] for frame lookup
+const CLIP = { karak: 1, falcon: 1, tailor: 1, skater: 1, karak2: 1, slop2: 1, slop5: 1 };
+const FR = new Map(); const frame = (k, i) => { const id = k + i; if (!FR.has(id)) FR.set(id, new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `/job/clips/${k}/${String(i).padStart(3, '0')}.jpg`; })); return FR.get(id); };
 const loadAll = Promise.all(Object.keys(SH).map(k => new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; res(); }; im.onerror = res; im.src = `/job/stills/${k}.jpg`; })));
 const cv = document.getElementById('cv'), x = cv.getContext('2d');
 const lab = document.getElementById('lab'), cap = document.getElementById('cap');
-const ec = mountEndCard({ price: 'from AED 1,000 a month' });
+const ec = mountEndCard({ price: 'from AED 1,000 a month', foot: 'AI-generated · 4C House · Dubai' });
 
 // film grain: 4 seeded noise tiles
 let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
 const GR = [0, 1, 2, 3].map(() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), im = g.createImageData(128, 128); for (let p = 0; p < im.data.length; p += 4) { const v = rnd() * 255; im.data[p] = im.data[p + 1] = im.data[p + 2] = v; im.data[p + 3] = 26; } g.putImageData(im, 0, 0); return c; });
 
 function placeholder(s, u, t, key, dur) {
-  const [, , , , [c1, c2], pos, kind, move] = s; const [act, at] = ACT[key] || ['', 0]; const lt = u * dur - at * dur;
+  const [, , , , [c1, c2], pos, kind, move] = s; const [act, at] = CLIP[key] ? ['', 0] : (ACT[key] || ['', 0]); const lt = u * dur - at * dur;
   // camera move inside the shot (varied, never three pushes in a row)
   const e = ease.smooth(u); let sc = 1, dx = 0, dy = 0;
   if (move === 'push') sc = lerp(1, 1.1, e); else if (move === 'pull') sc = lerp(1.12, 1, e);
@@ -116,7 +119,7 @@ function setCaption(c) {
   cap.className = c.k === 'black' ? 'mid' + (c.st ? ' ' + c.st : '') : (c.st || '');
   cap.innerHTML = c.c.split(/(\*[^*]+\*)/).filter(Boolean).flatMap(seg => seg.startsWith('*') ? [`<span><i>${seg.slice(1, -1)}</i></span>`] : seg.trim().split(/\s+/).filter(Boolean).map(w => `<span>${w}</span>`)).join(' ');
 }
-function render(t) {
+async function render(t) {
   const f = Math.round(t * 24);
   if (t >= ENDT) { // end card
     drawNetwork(x, t, 1); lab.textContent = ''; cap.innerHTML = ''; lastCut = -1; ec.render(t - ENDT); return;
@@ -125,6 +128,7 @@ function render(t) {
   const c = CUTS.find(o => t >= o.t0 && t < o.t0 + o.d) || CUTS[CUTS.length - 1];
   const u = (t - c.t0) / c.d;
   if (c.i !== lastCut) { setCaption(c); lastCut = c.i; }
+  if (CLIP[c.k]) { const im = await frame(c.k, Math.floor((t - c.t0) * 24 + 1e-6)); if (im) IMG[c.k] = im; }
   if (c.k === 'black') { x.fillStyle = '#0c0b0a'; x.fillRect(0, 0, 540, 960); lab.textContent = ''; }
   else {
     const s = SH[c.k];
@@ -133,7 +137,7 @@ function render(t) {
       // one 70s grade over every real shot: warm soft-light, lifted blacks
       x.globalCompositeOperation = 'soft-light'; x.fillStyle = 'rgba(255,165,80,.35)'; x.fillRect(0, 0, 540, 960);
       x.globalCompositeOperation = 'lighten'; x.fillStyle = '#1c140d'; x.fillRect(0, 0, 540, 960); x.globalCompositeOperation = 'source-over'; }
-    lab.innerHTML = `<b>SHOT ${String(c.i + 1).padStart(2, '0')}</b> · ${s[0]} · ${s[1]}<br>${s[2]} · ${s[3]}`;
+    lab.innerHTML = s[8] ? '<b>WHAT WE AVOID</b>' : '';
     // vignette + grain
     const g = x.createRadialGradient(270, 470, 200, 270, 480, 640); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = g; x.fillRect(0, 0, 540, 960);
     const tile = GR[f % 4]; for (let yy = 0; yy < 960; yy += 128) for (let xx = 0; xx < 540; xx += 128) x.drawImage(tile, xx, yy);
