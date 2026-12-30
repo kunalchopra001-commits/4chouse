@@ -180,3 +180,8 @@ Check the plan against all six, and again before delivery.
   - On a blink, move the iris landmarks with the lids and dim the eye triangles; otherwise a white slit shows.
   - At a 330 px face width the jaw needs about 0.36 world units of travel to read as speech.
 - **Loudness:** after `loudnorm I=-14` on a music-only track, don't add the extra +1.5 dB and limiter: it came out at -11 LUFS. Use loudnorm alone.
+
+## Lessons: grey-placeholder animatics (30 Dec 2026)
+- **Code animatic first, credits later.** Reels 1 (manifesto montage) and 6 (one photo → campaign) were built as code animatics in `templates/motion-kit/jobs/manifesto-slop/` and `jobs/one-photo-perfume/`, with the shared end card in `jobs/shared/endcard.js`. Every placeholder names the real still it stands for (subject, shot size, action, grade), so the AI stills can be prompted straight from it.
+- **Film gate on placeholders:** a hard-cut montage of slowly drifting placeholders failed red (1.6% fast in-shot motion, empty black gaps of 0.42 s). It went to amber after two changes: no empty black frames (every black card carries words), and one quick in-shot action per shot that stands in for the real action (a light sweep crossing the frame, the subject entering with overshoot, or a 0.28 s snap zoom). Hard cuts don't count as motion.
+- **Captions over busy macro shots** (a label full of text) need a dark backing pill, or they collide with the printed words.

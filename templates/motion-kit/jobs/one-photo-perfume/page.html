@@ -1,0 +1,155 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;font-weight:100 900;src:url(/fonts/montserrat-latin.woff2) format('woff2')}
+@font-face{font-family:I;font-weight:100 900;src:url(/fonts/inter-latin.woff2) format('woff2')}
+*{margin:0;box-sizing:border-box}html,body{width:540px;height:960px;overflow:hidden;background:#0c0b0a;color:#f5f5f5;font-family:I}
+canvas{position:absolute;inset:0}
+#lab{position:absolute;left:18px;top:18px;right:18px;font:600 10.5px/1.45 I;letter-spacing:.04em;color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#lab b{color:#ffc94d}
+#lab.dk{color:rgba(12,11,10,.75);text-shadow:none}#lab.dk b{color:#b8741a}
+#tag{position:absolute;right:18px;bottom:18px;font:700 10px I;letter-spacing:.18em;color:rgba(255,255,255,.5)}
+#cap{position:absolute;left:30px;right:30px;top:780px;text-align:center;font:800 34px/1.15 M;color:#ffc94d;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#cap.dk{color:#0c0b0a;text-shadow:none}
+#cap.pill span{background:rgba(12,11,10,.85);padding:2px 10px;border-radius:6px}
+#cap span{display:inline-block;opacity:0;margin:0 .14em}
+#cap i{font:italic 500 30px I;color:inherit}
+</style></head><body>
+<canvas id="cv" width="540" height="960"></canvas>
+<div id="lab"></div><div id="cap"></div><div id="tag">ANIMATIC · CODE-DRAWN STAND-IN BOTTLE</div>
+<script type="module">
+import { ease, overshoot, prog, clamp, lerp, whip } from '/kit/lib/motion.js';
+import { mountEndCard, drawNetwork } from '/kit/jobs/shared/endcard.js';
+
+const cv = document.getElementById('cv'), X = cv.getContext('2d');
+const off = document.createElement('canvas'); off.width = 540; off.height = 960; const O = off.getContext('2d');
+const lab = document.getElementById('lab'), cap = document.getElementById('cap');
+const ec = mountEndCard({ price: 'from AED 1,000 a month' });
+
+// SCENES: [start, label (what the AI still will be), caption, dark text?]
+const SC = [
+  [0.0, 'The one product photo: RAMLA bottle on a plain studio sweep', 'One product photo.', 1],
+  [3.2, 'AI still: label macro, paper grain and gold foil', '*every* detail.', 'pill'],
+  [3.9, 'AI still: terracotta wall, hard noon shadow', '*every* backdrop.'],
+  [7.25, 'AI still: wet black stone, low angle, rim light', '*every* mood.'],
+  [9.6, 'AI still: a field of bottles planted in the dunes, top light', '*every* channel.'],
+  [11.8, 'AI still: cap macro, tilted, sun flare', 'no studio.'],
+  [14.25, 'AI still: bottle on a dune crest, golden hour', 'no shoot.'],
+  [16.6, 'Logo lockup on terracotta', 'One photo. *A whole* campaign.'],
+];
+const ENDT = 18.8;
+
+// ---- the stand-in bottle (fictional brand RAMLA) ----
+function bottle(x, cx, cy, h, { rim = 0, warm = .5 } = {}) {
+  const w = h * .62, top = cy - h / 2;
+  x.save();
+  // cap
+  let g = x.createLinearGradient(cx - w * .22, 0, cx + w * .22, 0); g.addColorStop(0, '#6b4a14'); g.addColorStop(.45, '#f3d27a'); g.addColorStop(1, '#7a5418');
+  x.fillStyle = g; x.beginPath(); x.roundRect(cx - w * .22, top - h * .2, w * .44, h * .22, 6); x.fill();
+  x.fillStyle = '#c9a24a'; x.fillRect(cx - w * .12, top - h * .02, w * .24, h * .05);
+  // glass body
+  x.beginPath(); x.roundRect(cx - w / 2, top + h * .03, w, h * .97, [w * .22, w * .22, 10, 10]);
+  g = x.createLinearGradient(0, top, 0, top + h); g.addColorStop(0, `rgba(${200 + 40 * warm},${120 + 30 * warm},40,.92)`); g.addColorStop(1, 'rgba(110,50,12,.96)');
+  x.fillStyle = g; x.fill(); x.strokeStyle = 'rgba(255,240,210,.55)'; x.lineWidth = Math.max(1, h * .006); x.stroke();
+  x.save(); x.clip();
+  x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(cx - w * .38, top, w * .08, h);           // highlight stripe
+  if (rim) { g = x.createLinearGradient(cx + w * .3, 0, cx + w / 2, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,250,235,${rim})`); x.fillStyle = g; x.fillRect(cx, top, w / 2, h); }
+  x.restore();
+  // label
+  const lw = w * .7, lh = h * .4, lx = cx - lw / 2, ly = cy - lh * .15;
+  x.fillStyle = '#efe4cf'; x.fillRect(lx, ly, lw, lh);
+  x.strokeStyle = '#b8862e'; x.lineWidth = Math.max(.6, h * .003); x.strokeRect(lx + lw * .05, ly + lh * .06, lw * .9, lh * .88);
+  x.fillStyle = '#2a1a0c'; x.textAlign = 'center';
+  x.beginPath(); x.arc(cx, ly + lh * .3, lw * .1, Math.PI, 0); x.fillStyle = '#b8862e'; x.fill();            // sun over dune emblem
+  x.strokeStyle = '#2a1a0c'; x.lineWidth = Math.max(.6, h * .004); for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(cx - lw * .2, ly + lh * (.34 + k * .05)); x.quadraticCurveTo(cx, ly + lh * (.28 + k * .05), cx + lw * .2, ly + lh * (.34 + k * .05)); x.stroke(); }
+  x.fillStyle = '#2a1a0c'; x.font = `800 ${lh * .2}px M`; x.fillText('RAMLA', cx, ly + lh * .66);
+  x.font = `600 ${lh * .07}px I`; x.fillText('OUD  &  SAND', cx, ly + lh * .78);
+  x.font = `500 ${lh * .055}px I`; x.fillText('EAU DE PARFUM · 100 ML', cx, ly + lh * .88);
+  x.restore();
+}
+const BX = 270, BY = 470, BH = 300;   // bottle home position and height (world)
+
+function world(t) {
+  // camera: scale about a focus point + pan offset. Returns caption scene index.
+  let s = 1, fx = BX, fy = BY, px = 0, si = 0;
+  if (t < 2.2) { s = lerp(1, 1.12, ease.smooth(t / 2.2)); si = 0; }
+  else if (t < 3.2) { s = lerp(1.12, 7.5, ease.in(prog(t, 2.2, 1))); fy = lerp(BY, BY + 28, prog(t, 2.2, 1)); si = 0; }
+  else if (t < 3.9) { s = 7.5 + .25 * prog(t, 3.2, .7); fy = BY + 28; si = 1; }
+  else if (t < 5.0) { s = lerp(7.75, 1.05, ease.out(prog(t, 3.9, 1.1))); fy = lerp(BY + 28, BY, prog(t, 3.9, 1.1)); si = 2; }
+  else if (t < 7.0) { s = 1.05; px = lerp(0, -26, ease.smooth(prog(t, 5, 2))); si = 2; }
+  else if (t < 7.5) { s = 1.05; px = -26 - 700 * whip(t, 7.0, .5); si = whip(t, 7.0, .5) < .5 ? 2 : 3; if (si === 3) px += 700; }
+  else if (t < 9.6) { s = lerp(1.0, 1.16, ease.smooth(prog(t, 7.5, 2.1))); si = 3; }
+  else if (t < 11.8) { s = lerp(1.0, .3, ease.smooth(prog(t, 9.6, 2.2))); si = 4; }
+  else if (t < 14.0) { s = lerp(2.5, 2.8, prog(t, 11.8, 2.2)); fy = BY - 150; fx = BX - 30; si = 5; }
+  else if (t < 14.5) { s = 1.3; const w = whip(t, 14.0, .5); px = -700 * w; si = w < .5 ? 5 : 6; if (si === 6) px += 700; if (si === 5) { s = 2.8; fy = BY - 150; fx = BX - 30; } }
+  else if (t < 16.6) { s = lerp(1.3, 1.0, ease.smooth(prog(t, 14.5, 2.1))); si = 6; }
+  else { s = lerp(1.0, 1.06, prog(t, 16.6, 2.2)); si = 7; }
+  return { s, fx, fy, px, si };
+}
+
+function scene(x, t) {
+  const c = world(t <= 0 ? 0 : t), si = c.si;
+  x.save(); x.fillStyle = '#000'; x.fillRect(0, 0, 540, 960);
+  x.translate(270 + c.px, 480); x.scale(c.s, c.s); x.translate(-c.fx, -c.fy + (c.fy - 480) * 0);
+  x.translate(0, c.fy - 480 > 0 ? 0 : 0);
+  const B = (o) => bottle(x, BX, BY, BH, o);
+  let g;
+  if (si <= 1) {                       // studio sweep
+    g = x.createLinearGradient(0, -400, 0, 1400); g.addColorStop(0, '#f6f3ee'); g.addColorStop(1, '#dcd6cc'); x.fillStyle = g; x.fillRect(-800, -800, 2140, 2560);
+    x.fillStyle = 'rgba(60,40,20,.18)'; x.beginPath(); x.ellipse(BX, BY + BH / 2 + 8, BH * .32, 14, 0, 0, 7); x.fill(); B({ warm: .4 });
+  } else if (si === 2) {               // terracotta, hard shadow
+    x.fillStyle = '#c4552b'; x.fillRect(-800, -800, 2140, 2560); x.fillStyle = '#a8441f'; x.fillRect(-800, BY + BH / 2, 2140, 1600);
+    x.save(); x.translate(26 + (t - 5) * -4, 0); x.fillStyle = 'rgba(60,15,0,.35)'; x.transform(1, 0, -.9, 1, 0, 0); x.fillRect(BX + 220, BY - BH / 2 - 40, BH * .62, BH * 1.2); x.restore();
+    B({ warm: .7, rim: .25 });
+  } else if (si === 3) {               // wet black stone, reflection
+    x.fillStyle = '#0d0f11'; x.fillRect(-800, -800, 2140, 2560);
+    g = x.createRadialGradient(BX + 140, BY - 220, 10, BX + 140, BY - 220, 520); g.addColorStop(0, 'rgba(120,150,170,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-800, -800, 2140, 2560);
+    x.save(); x.translate(0, 2 * (BY + BH / 2)); x.scale(1, -1); x.globalAlpha = .35; B({ rim: .8 }); x.restore();
+    x.fillStyle = 'rgba(13,15,17,.55)'; x.fillRect(-800, BY + BH / 2, 2140, 1600);
+    for (let k = 0; k < 14; k++) { x.fillStyle = 'rgba(200,220,235,.08)'; x.beginPath(); x.ellipse(BX - 300 + k * 47, BY + BH / 2 + 30 + (k * 37) % 90, 18 + (k * 13) % 30, 3, 0, 0, 7); x.fill(); }
+    B({ rim: .8, warm: .3 });
+  } else if (si === 4) {               // field of bottles in sand
+    g = x.createLinearGradient(0, -1600, 0, 2400); g.addColorStop(0, '#e9c08a'); g.addColorStop(1, '#b97a40'); x.fillStyle = g; x.fillRect(-2400, -2400, 5340, 5760);
+    for (let r = -4; r <= 4; r++) for (let q = -3; q <= 3; q++) { if (!r && !q) continue; const bx = BX + q * 260, by = BY + r * 420; x.fillStyle = 'rgba(80,40,10,.2)'; x.beginPath(); x.ellipse(bx + 40, by + BH / 2 + 6, BH * .3, 16, 0, 0, 7); x.fill(); bottle(x, bx, by, BH, { warm: .6 }); }
+    x.fillStyle = 'rgba(80,40,10,.2)'; x.beginPath(); x.ellipse(BX + 40, BY + BH / 2 + 6, BH * .3, 16, 0, 0, 7); x.fill(); B({ warm: .6 });
+  } else if (si === 5) {               // tilted cap macro with flare
+    x.fillStyle = '#d8a35a'; x.fillRect(-800, -800, 2140, 2560);
+    x.save(); x.translate(BX, BY); x.rotate(-.38); x.translate(-BX, -BY); B({ rim: .9, warm: .8 }); x.restore();
+    g = x.createRadialGradient(BX + 90, BY - 260, 0, BX + 90, BY - 260, 220); g.addColorStop(0, 'rgba(255,250,225,.95)'); g.addColorStop(.3, 'rgba(255,220,150,.35)'); g.addColorStop(1, 'rgba(255,220,150,0)'); x.fillStyle = g; x.fillRect(-800, -800, 2140, 2560);
+  } else if (si === 6) {               // golden dune crest
+    g = x.createLinearGradient(0, -300, 0, 900); g.addColorStop(0, '#f2a65a'); g.addColorStop(.6, '#f7d08a'); g.addColorStop(1, '#c97a3a'); x.fillStyle = g; x.fillRect(-800, -800, 2140, 2560);
+    x.fillStyle = '#fff1c9'; x.beginPath(); x.arc(BX - 150, BY - 40, 46, 0, 7); x.fill();
+    x.fillStyle = '#b5652c'; x.beginPath(); x.moveTo(-800, BY + 190); x.quadraticCurveTo(BX, BY + 40, 1340, BY + 260); x.lineTo(1340, 2000); x.lineTo(-800, 2000); x.fill();
+    x.fillStyle = '#8f4a1d'; x.beginPath(); x.moveTo(-800, BY + 330); x.quadraticCurveTo(BX + 200, BY + 230, 1340, BY + 360); x.lineTo(1340, 2000); x.lineTo(-800, 2000); x.fill();
+    bottle(x, BX + 10, BY + 30, BH * .52, { rim: .7, warm: .8 });
+  } else {                             // logo lockup
+    x.fillStyle = '#c4552b'; x.fillRect(-800, -800, 2140, 2560);
+    x.fillStyle = '#f3e3c8'; x.beginPath(); x.arc(270, 400, 54, Math.PI, 0); x.fill();
+    x.strokeStyle = '#f3e3c8'; x.lineWidth = 5; for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(170, 420 + k * 22); x.quadraticCurveTo(270, 395 + k * 22, 370, 420 + k * 22); x.stroke(); }
+    x.fillStyle = '#f3e3c8'; x.textAlign = 'center'; x.font = '800 64px M'; x.fillText('RAMLA', 270, 560); x.font = '600 15px I'; x.fillText('O U D   &   S A N D', 270, 594);
+  }
+  x.restore();
+  return si;
+}
+
+let lastSi = -1;
+function setCap(si) {
+  const [, l, c, dk] = SC[si];
+  cap.className = dk === 'pill' ? 'pill' : dk ? 'dk' : ''; lab.className = dk ? 'dk' : '';
+  lab.innerHTML = `<b>SCENE ${String(si + 1).padStart(2, '0')}</b> · ${l}`;
+  cap.innerHTML = c.split(/(\*[^*]+\*)/).filter(Boolean).flatMap(seg => seg.startsWith('*') ? [`<span><i>${seg.slice(1, -1)}</i></span>`] : seg.trim().split(/\s+/).filter(Boolean).map(w => `<span>${w}</span>`)).join(' ');
+}
+function render(t) {
+  if (t >= ENDT) { drawNetwork(X, t, 1); lab.innerHTML = ''; cap.innerHTML = ''; lastSi = -1; ec.render(t - ENDT); return; }
+  ec.render(-1);
+  const whipping = (t > 7.0 && t < 7.5) || (t > 14.0 && t < 14.5);
+  let si;
+  if (whipping) { // motion blur: average 14 moments inside the frame
+    X.fillStyle = '#000'; X.fillRect(0, 0, 540, 960);
+    for (let k = 0; k < 14; k++) { si = scene(O, t + (k / 13 - .5) * .5 / 24 * 2); X.globalAlpha = 1 / (k + 1); X.drawImage(off, 0, 0); }
+    X.globalAlpha = 1;
+  } else si = scene(X, t);
+  if (si !== lastSi) { setCap(si); lastSi = si; }
+  const st = SC[si][0] + (si === 3 ? 0 : 0), lt = t - Math.max(st, si === 3 ? 7.5 : si === 6 ? 14.5 : st);
+  cap.querySelectorAll('span').forEach((e, i) => { const k = clamp((lt - .1 - i * .08) / .25); e.style.opacity = k > 0 ? 1 : 0; e.style.transform = `translateY(${10 * (1 - ease.out(k))}px) scale(${lerp(.82, 1, overshoot(k, 1.7))})`; });
+}
+document.fonts.load('800 34px M').then(() => document.fonts.load('italic 500 30px I')).then(() => document.fonts.ready).then(() => { render(0); window.render = render; window.__ready = true; });
+</script></body></html>

@@ -1,0 +1,27 @@
+{
+  "job": "manifesto-without-the-slop",
+  "idea": "Reel 1 of 10. A fast manifesto montage: 28 cuts of cinematic Dubai characters (grey placeholders for now), one or two words per cut build the sentence 'most AI content looks like AI... your customers can tell... so we do it the slow way, just faster... AI content, without the slop. From AED 1,000 a month.' Four glitched 'what we avoid' slop shots in the first third. Ends on the 4C end card. Format inspired by a manifesto-montage reel; all shots, words and brands are our own.",
+  "fps": 24, "duration": 38.0, "size": [540, 960],
+  "motion": {
+    "easing": "use: every in-shot camera drift uses ease.smooth; every caption word lands with ease.out",
+    "overshoot": "use: caption words punch in slightly too big and settle (1.7); the 4C tile pops on the end card",
+    "follow_through": "skip: flat placeholders have no loose parts; revisit in the final if a shot has fabric or a falcon wing",
+    "parallax": "skip: single-layer placeholder stills; the final AI stills get a two-layer split only where a shot needs depth",
+    "whip_pan": "skip: the hard cuts on the beat are the transition; a whip would fight the rhythm",
+    "motion_blur": "skip: in-shot moves are slow; nothing crosses the frame fast enough to smear"
+  },
+  "look": {
+    "textures": "skip: flat 2D animatic, textures come from the AI stills",
+    "roughness_map": "skip: flat 2D style",
+    "normal_map": "skip: flat 2D style",
+    "ambient_occlusion": "skip: flat 2D style",
+    "key_light": "use: each placeholder marks where its key light comes from with a warm pool, so the AI stills follow it",
+    "subsurface": "skip: flat 2D style",
+    "emission_bloom": "use: only the cyan glow on 'without the slop.' and the end card tile and name",
+    "planar_reflection": "skip: flat 2D style",
+    "volumetric_light": "skip: flat 2D style; the spice and perfumer stills will carry their own beams and smoke",
+    "depth_of_field": "skip: flat 2D style; the AI stills are prompted with shallow focus",
+    "filmic_tone": "use: one 70s film grade for every shot (warm highlights, lifted blacks, seeded grain and vignette) so the film keeps one style"
+  },
+  "camera": { "type": "2d", "note": "each cut does one move: push, pull, drift left or right, tilt, or hold, never three pushes in a row; plus one quick in-shot action (light sweep, subject entering, or a 0.28 s snap zoom) standing in for the real action in the AI still or clip" }
+}

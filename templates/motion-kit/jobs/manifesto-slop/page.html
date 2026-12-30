@@ -1,0 +1,132 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;font-weight:100 900;src:url(/fonts/montserrat-latin.woff2) format('woff2')}
+@font-face{font-family:I;font-weight:100 900;src:url(/fonts/inter-latin.woff2) format('woff2')}
+*{margin:0;box-sizing:border-box}html,body{width:540px;height:960px;overflow:hidden;background:#0c0b0a;color:#f5f5f5;font-family:I}
+canvas{position:absolute;inset:0}
+#lab{position:absolute;left:18px;top:18px;right:18px;font:600 10.5px/1.45 I;letter-spacing:.04em;color:rgba(255,255,255,.72);text-shadow:0 1px 2px #000}
+#lab b{color:#ffc94d;font-weight:700}
+#tag{position:absolute;right:18px;bottom:18px;font:700 10px I;letter-spacing:.18em;color:rgba(255,255,255,.45)}
+#cap{position:absolute;left:30px;right:30px;top:600px;text-align:center;font:800 34px/1.15 M;color:#ffc94d;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+#cap.mid{top:440px}
+#cap.glow{color:#eaffff;text-shadow:0 0 6px #00d9ff,0 0 18px #00d9ff,0 0 38px rgba(0,217,255,.7)}
+#cap span{display:inline-block;opacity:0;margin:0 .14em}
+#cap i{font:italic 500 30px I;color:#fff}
+</style></head><body>
+<canvas id="cv" width="540" height="960"></canvas>
+<div id="lab"></div><div id="cap"></div><div id="tag">ANIMATIC · GREY PLACEHOLDERS</div>
+<script type="module">
+import { ease, overshoot, prog, clamp, lerp } from '/kit/lib/motion.js';
+import { mountEndCard, drawNetwork } from '/kit/jobs/shared/endcard.js';
+
+// ---- shot library: every placeholder names the real thing the AI still will show ----
+const SH = {
+  karak:   ['Karak seller, Satwa cafeteria', 'MCU', 'pours tea from height, steam rising', 'tungsten 70s grade', ['#3a2412', '#d9a066'], .36, 'person', 'push'],
+  falcon:  ['Falconer in aviators, dawn dunes', 'MS', 'falcon lands on his glove', 'dusty gold', ['#4a3420', '#e8c28a'], .62, 'person', 'driftL'],
+  taxi:    ['Taxi driver, Deira at night', 'CU through windshield', 'neon slides across his face', 'teal night', ['#08202a', '#3fa7a8'], .5, 'person', 'pull'],
+  tailor:  ['Abaya tailor, Bur Dubai', 'MS', 'foot on the pedal, black fabric rushing', 'warm daylight', ['#2e221d', '#c9a27a'], .4, 'person', 'tilt'],
+  creek:   ['Fisherman mending nets, Dubai Creek', 'WS', 'dhows behind him, gulls lift off', 'late sun', ['#1f2c31', '#d7b27a'], .55, 'wide', 'driftR'],
+  souk:    ['Grandmother trying gold bangles, Gold Souk', 'CU hands', 'bangles slide and catch the light', 'gold practicals', ['#2e200c', '#f0c050'], .5, 'object', 'push'],
+  barber:  ['Barber, Karama', 'MCU mirror shot', 'razor line, the client laughs', 'green fluorescent', ['#16231c', '#9fc7a4'], .45, 'person', 'hold'],
+  chef:    ['Chef plating, Jumeirah café', 'top-down', 'sauce swirl, hands enter frame', 'soft window light', ['#2c2824', '#e8dccb'], .5, 'object', 'pull'],
+  abra:    ['Boy with ice cream on an abra', 'MS', 'spray, skyline drifting past', 'midday blue', ['#102a3c', '#7fc4e0'], .6, 'person', 'driftL'],
+  spice:   ['Spice merchant, Deira souk', 'MCU', 'scoops saffron, dust in a sunbeam', 'amber beams', ['#3a1c0f', '#e0803a'], .42, 'person', 'push'],
+  perfumer:['Oud blender, Naif', 'CU', 'oil drop on the wrist, smoke curls', 'candlelight', ['#22150e', '#b87a48'], .5, 'object', 'tilt'],
+  skater:  ['Skater, Kite Beach', 'LS low angle', 'ollie against the sunset', 'pink dusk', ['#2e1a26', '#f0a07a'], .5, 'wide', 'driftR'],
+  difc:    ['Businesswoman, DIFC lift', 'MS', 'doors open, she steps out', 'cool steel', ['#161c20', '#a9b6bf'], .5, 'person', 'pull'],
+  dhow:    ['Dhow cruise at night, Marina', 'WS', 'string lights trail on the water', 'deep navy and gold', ['#08111e', '#c79a4a'], .5, 'wide', 'hold'],
+  karak2:  ['Karak cup, macro', 'ECU', 'milk swirls in, steam', 'tungsten 70s grade', ['#3a220e', '#e0a868'], .5, 'object', 'push'],
+  falcon2: ['Falcon, eye close-up', 'ECU', 'blinks, turns its head', 'dusty gold', ['#463219', '#e8c28a'], .55, 'object', 'hold'],
+  taxi2:   ['Taxi passing the Burj at night', 'WS tracking', 'car crosses the frame', 'teal night', ['#0a1a22', '#3fa7a8'], .5, 'wide', 'driftL'],
+  tailor2: ['Tailor smiles to camera', 'MCU', 'pins in her mouth, a small nod', 'warm daylight', ['#2e221d', '#c9a27a'], .45, 'person', 'pull'],
+  skyline: ['Dubai skyline, blue hour', 'WS', 'city lights flick on', 'blue hour', ['#0c1526', '#6a8ec2'], .5, 'wide', 'push'],
+  slop1:   ['WHAT WE AVOID: six-finger hand', 'CU', 'waxy, warped', 'oversaturated', ['#3a3a3a', '#b0b0b0'], .5, 'object', 'hold', 1],
+  slop2:   ['WHAT WE AVOID: plastic skin', 'CU', 'airbrushed face, dead eyes', 'oversaturated', ['#3a3a3a', '#c0c0c0'], .5, 'person', 'hold', 1],
+  slop3:   ['WHAT WE AVOID: the same stock face', 'MCU', 'one generic model, every brand', 'flat', ['#333', '#a8a8a8'], .5, 'person', 'hold', 1],
+  slop4:   ['WHAT WE AVOID: melted text on packaging', 'CU', 'garbled letters', 'flat', ['#363636', '#b8b8b8'], .5, 'object', 'hold', 1],
+};
+// ---- edit: [shot or 'black', seconds, caption]. *word* = Inter italic connector ----
+const EDIT = [
+  ['karak', 1.2, '*most*'], ['falcon', 1.0, 'AI content'], ['taxi', 1.1, '*looks like*'], ['black', 0.9, 'AI.'],
+  ['slop1', 0.75, 'six fingers.'], ['slop2', 0.75, 'plastic skin.'], ['slop3', 0.85, '*the* same face'], ['slop4', 0.95, '*on* every brand.'],
+  ['black', 1.9, '*your* customers *can* tell.'],
+  ['tailor', 1.2, '*so we do it*'], ['creek', 1.2, '*the* slow way.'], ['black', 0.8, '*just* faster.'],
+  ['souk', 0.9, 'real light.'], ['barber', 0.9, 'real places.'], ['chef', 0.9, '*your* products.'], ['abra', 0.9, '*your* people.'], ['spice', 1.4, '*your* voice.'],
+  ['perfumer', 1.2, '*every frame*'], ['skater', 1.0, 'directed.'], ['difc', 1.0, 'checked'], ['dhow', 1.0, '*by* hand'], ['karak2', 1.7, '*before you* see it.'],
+  ['falcon2', 1.1, 'made every week.'], ['taxi2', 1.1, 'posted for you.'],
+  ['black', 1.4, 'AI content,'], ['black', 1.8, 'without the slop.', 'glow'],
+  ['tailor2', 1.1, '*from*'], ['skyline', 1.5, 'AED 1,000 *a month.*'],
+];
+const END = 6.5;
+// in-shot action at a moment u (0-1) of the cut: sweep = light/steam/neon crosses fast; enter = subject arrives with overshoot; snap = quick 12% punch-in
+const ACT = { karak: ['sweep', .25], falcon: ['enter', .1], taxi: ['sweep', .2], tailor: ['snap', .35], creek: ['enter', .15], souk: ['sweep', .3],
+  barber: ['snap', .3], chef: ['enter', .1], abra: ['sweep', .25], spice: ['sweep', .2], perfumer: ['enter', .15], skater: ['snap', .3], difc: ['enter', .1],
+  dhow: ['sweep', .2], karak2: ['snap', .4], falcon2: ['snap', .25], taxi2: ['sweep', .15], tailor2: ['enter', .1], skyline: ['sweep', .35] };
+let acc = 0; const CUTS = EDIT.map(([k, d, c, st], i) => { const o = { k, d, c, st, t0: acc, i }; acc += d; return o; });
+const ENDT = acc;
+
+const cv = document.getElementById('cv'), x = cv.getContext('2d');
+const lab = document.getElementById('lab'), cap = document.getElementById('cap');
+const ec = mountEndCard({ price: 'from AED 1,000 a month' });
+
+// film grain: 4 seeded noise tiles
+let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+const GR = [0, 1, 2, 3].map(() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), im = g.createImageData(128, 128); for (let p = 0; p < im.data.length; p += 4) { const v = rnd() * 255; im.data[p] = im.data[p + 1] = im.data[p + 2] = v; im.data[p + 3] = 26; } g.putImageData(im, 0, 0); return c; });
+
+function placeholder(s, u, t, key, dur) {
+  const [, , , , [c1, c2], pos, kind, move] = s; const [act, at] = ACT[key] || ['', 0]; const lt = u * dur - at * dur;
+  // camera move inside the shot (varied, never three pushes in a row)
+  const e = ease.smooth(u); let sc = 1, dx = 0, dy = 0;
+  if (move === 'push') sc = lerp(1, 1.1, e); else if (move === 'pull') sc = lerp(1.12, 1, e);
+  else if (move === 'driftL') { sc = 1.08; dx = lerp(18, -18, e); } else if (move === 'driftR') { sc = 1.08; dx = lerp(-18, 18, e); }
+  else if (move === 'tilt') { sc = 1.08; dy = lerp(26, -26, e); } else sc = 1.04 + .01 * Math.sin(t * 2);
+  if (act === 'snap' && lt > 0) sc *= 1 + .12 * ease.out(clamp(lt / .28));
+  x.save(); x.translate(270 + dx, 480 + dy); x.scale(sc, sc); x.translate(-270, -480);
+  let g = x.createLinearGradient(0, 0, 0, 960); g.addColorStop(0, c2); g.addColorStop(.55, c1); g.addColorStop(1, '#0c0b0a'); x.fillStyle = g; x.fillRect(-60, -60, 660, 1080);
+  // key light pool
+  g = x.createRadialGradient(540 * pos - 90, 300, 10, 540 * pos - 90, 300, 420); g.addColorStop(0, 'rgba(255,240,215,.35)'); g.addColorStop(1, 'rgba(255,240,215,0)'); x.fillStyle = g; x.fillRect(-60, -60, 660, 1080);
+  x.fillStyle = 'rgba(12,11,10,.62)'; x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 2;
+  let cx = 540 * pos; if (act === 'enter') cx += (lt < 0 ? 1 : 1 - overshoot(clamp(lt / .4), 1.4)) * 380;
+  if (kind === 'person') { x.beginPath(); x.arc(cx, 400, 82, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.moveTo(cx - 210, 960); x.quadraticCurveTo(cx - 190, 560, cx, 540); x.quadraticCurveTo(cx + 190, 560, cx + 210, 960); x.fill(); x.stroke(); }
+  else if (kind === 'object') { x.beginPath(); x.ellipse(cx, 470, 150, 120, 0, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.ellipse(cx, 470, 70, 55, 0, 0, 7); x.stroke(); }
+  else { x.fillRect(-60, 560, 660, 500); x.beginPath(); x.moveTo(-60, 560); x.lineTo(600, 560); x.stroke(); for (let b = 0; b < 7; b++) { const h = 60 + ((b * 53) % 140); x.fillRect(20 + b * 74, 560 - h, 46, h); } x.beginPath(); x.arc(cx, 520, 26, 0, 7); x.fill(); x.stroke(); }
+  if (act === 'sweep' && lt > 0 && lt < .45) { const bx = lerp(-260, 800, ease.smooth(lt / .45)); const gg = x.createLinearGradient(bx - 120, 0, bx + 120, 0); gg.addColorStop(0, 'rgba(255,235,200,0)'); gg.addColorStop(.5, 'rgba(255,235,200,.55)'); gg.addColorStop(1, 'rgba(255,235,200,0)'); x.save(); x.transform(1, 0, -.35, 1, 0, 0); x.fillStyle = gg; x.fillRect(bx - 140, -60, 280, 1080); x.restore(); }
+  // thirds guide
+  x.strokeStyle = 'rgba(255,255,255,.08)'; x.lineWidth = 1; for (const k of [1, 2]) { x.beginPath(); x.moveTo(180 * k, 0); x.lineTo(180 * k, 960); x.stroke(); x.beginPath(); x.moveTo(0, 320 * k); x.lineTo(540, 320 * k); x.stroke(); }
+  x.restore();
+}
+function glitch(f) { // slop look: torn slices, colour shift, desaturate
+  let s2 = 1000 + f * 31; const r = () => { s2 = (s2 * 16807) % 2147483647; return s2 / 2147483647; };
+  const im = x.getImageData(0, 0, 540, 960);
+  for (let k = 0; k < 7; k++) { const y = (r() * 900) | 0, h = 8 + (r() * 50) | 0, off = ((r() - .5) * 60) | 0; const sl = x.getImageData(0, y, 540, h); x.putImageData(sl, off, y); }
+  x.globalCompositeOperation = 'saturation'; x.fillStyle = 'hsl(0,0%,50%)'; x.globalAlpha = .7; x.fillRect(0, 0, 540, 960); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  x.fillStyle = 'rgba(255,40,80,.12)'; x.fillRect(6, 0, 540, 960); x.fillStyle = 'rgba(0,220,255,.1)'; x.fillRect(-6, 0, 540, 960);
+  void im;
+}
+let lastCut = -1;
+function setCaption(c) {
+  cap.className = c.k === 'black' ? 'mid' + (c.st ? ' ' + c.st : '') : (c.st || '');
+  cap.innerHTML = c.c.split(/(\*[^*]+\*)/).filter(Boolean).flatMap(seg => seg.startsWith('*') ? [`<span><i>${seg.slice(1, -1)}</i></span>`] : seg.trim().split(/\s+/).filter(Boolean).map(w => `<span>${w}</span>`)).join(' ');
+}
+function render(t) {
+  const f = Math.round(t * 24);
+  if (t >= ENDT) { // end card
+    drawNetwork(x, t, 1); lab.textContent = ''; cap.innerHTML = ''; lastCut = -1; ec.render(t - ENDT); return;
+  }
+  ec.render(-1);
+  const c = CUTS.find(o => t >= o.t0 && t < o.t0 + o.d) || CUTS[CUTS.length - 1];
+  const u = (t - c.t0) / c.d;
+  if (c.i !== lastCut) { setCaption(c); lastCut = c.i; }
+  if (c.k === 'black') { x.fillStyle = '#0c0b0a'; x.fillRect(0, 0, 540, 960); lab.textContent = ''; }
+  else {
+    const s = SH[c.k]; placeholder(s, u, t, c.k, c.d); if (s[8]) glitch(f);
+    lab.innerHTML = `<b>SHOT ${String(c.i + 1).padStart(2, '0')}</b> · ${s[0]} · ${s[1]}<br>${s[2]} · ${s[3]}`;
+    // vignette + grain
+    const g = x.createRadialGradient(270, 470, 200, 270, 480, 640); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = g; x.fillRect(0, 0, 540, 960);
+    const tile = GR[f % 4]; for (let yy = 0; yy < 960; yy += 128) for (let xx = 0; xx < 540; xx += 128) x.drawImage(tile, xx, yy);
+  }
+  // caption: words punch in one after another (overshoot), no fade-out: the cut replaces them
+  const sp = cap.querySelectorAll('span'), lt = t - c.t0;
+  sp.forEach((e, i) => { const k = clamp((lt - 0.04 - i * 0.07) / 0.22); e.style.opacity = k > 0 ? 1 : 0; e.style.transform = `translateY(${10 * (1 - ease.out(k))}px) scale(${lerp(.82, 1, overshoot(k, 1.7))})`; });
+}
+document.fonts.load('800 34px M').then(() => document.fonts.load('italic 500 30px I')).then(() => document.fonts.ready).then(() => { render(0); window.render = render; window.__ready = true; window.__dur = ENDT + END; });
+</script></body></html>
