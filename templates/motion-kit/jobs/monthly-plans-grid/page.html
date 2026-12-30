@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;font-weight:100 900;src:url(/fonts/montserrat-latin.woff2) format('woff2')}
+@font-face{font-family:I;font-weight:100 900;src:url(/fonts/inter-latin.woff2) format('woff2')}
+*{margin:0;box-sizing:border-box}html,body{width:540px;height:960px;overflow:hidden;background:#0c0b0a}
+canvas{position:absolute;inset:0}
+</style></head><body>
+<canvas id="cv" width="540" height="960"></canvas>
+<script type="module">
+// Reel 10: "Pick your engine size." Liftoff, Orbit, Warp Speed on a Swiss grid. Wording matches 4chouse.com (30 Dec 2026).
+import { ease, overshoot, clamp, lerp } from '/kit/lib/motion.js';
+import { mountEndCard, drawNetwork } from '/kit/jobs/shared/endcard.js';
+const cv = document.getElementById('cv'), X = cv.getContext('2d');
+const off = document.createElement('canvas'); off.width = 540; off.height = 960; const O = off.getContext('2d');
+const ec = mountEndCard({ price: 'from AED 1,000 a month', foot: 'Prices exclude VAT · 4C House · Dubai' });
+const CY = '#00d9ff', YE = '#ffc94d', INK = '#f5f2ec', DIM = 'rgba(245,242,236,.5)', ENDT = 14;
+const P = [
+  { t0: 1.6, kick: 'GETTING STARTED', name: 'Liftoff', price: 1000, col: YE, rows: ['20 posts a month', '5 of them reels or TikToks', 'A post every second day', 'A monthly report'] },
+  { t0: 5.0, kick: 'ALWAYS ON', name: 'Orbit', price: 2000, col: CY, rows: ['30 posts a month', '10 of them reels or TikToks', 'Daily posts', 'A website upgrade', 'A monthly report', '30% off two add-ons'] },
+  { t0: 8.4, kick: 'EVERYWHERE, EVERY DAY', name: 'Warp Speed', price: 3000, col: INK, rows: ['50 posts a month', '15 of them reels or TikToks', 'Daily posts', 'A website upgrade', 'A weekly report and plan', '50% off all three add-ons'] },
+];
+const SUM = 11.8;
+// camera punches on key beats + big outline text scrolling behind (keeps the frame alive between landings)
+const bump = (t, b) => { const d = t - b; return d < 0 || d > .45 ? 0 : (d < .08 ? d / .08 : 1 - ease.smooth((d - .08) / .37)); };
+function camOn(x, t, beats) { const s = 1 + .07 * Math.max(0, ...beats.map(b => bump(t, b))); x.translate(270, 480); x.scale(s, s); x.translate(-270, -480); }
+function bgText(x, t, s, y) { x.save(); x.font = '800 190px M'; x.strokeStyle = 'rgba(245,242,236,.09)'; x.lineWidth = 2; const w = x.measureText(s).width; let px = -((t * 260) % w); for (; px < 540; px += w) x.strokeText(s, px, y); x.restore(); }
+const BEATS = [.4, ...P.flatMap(p => [p.t0 + .25, p.t0 + 1.05]), SUM + .1, SUM + 1.1];
+function word(x, s, px, py, t0, t, font, col, al = 'left', glow = 0) {
+  const k = clamp((t - t0) / .22); if (k <= 0) return; const sc = lerp(.7, 1, overshoot(k, 1.8));
+  x.save(); x.translate(px, py); x.scale(sc, sc); x.globalAlpha = Math.min(1, k * 2); x.font = font; x.fillStyle = col; x.textAlign = al;
+  if (glow) { x.shadowColor = col; x.shadowBlur = glow; } x.fillText(s, 0, 0); x.restore();
+}
+function grid(x, t) {
+  const k = ease.out(clamp(t / 1)); x.strokeStyle = 'rgba(245,242,236,.10)'; x.lineWidth = 1;
+  for (const cx of [30, 510]) { x.beginPath(); x.moveTo(cx, 0); x.lineTo(cx, 960 * k); x.stroke(); }
+  for (const cy of [80, 250, 880]) { x.beginPath(); x.moveTo(0, cy); x.lineTo(540 * k, cy); x.stroke(); }
+}
+function head(x, t) {
+  word(x, 'Pick your', 30, 150, .15, t, '800 50px M', INK); word(x, 'engine size.', 30, 205, .4, t, '800 50px M', YE);
+  word(x, 'MONTHLY PLANS · NO LOCK-IN', 510, 112, .7, t, '700 11px I', DIM, 'right');
+}
+const fmt = n => n.toLocaleString('en-US');
+function panel(x, p, t) {
+  const lt = t - p.t0; x.textBaseline = 'alphabetic';
+  word(x, p.kick, 30, 300, p.t0 + .15, t, '700 12px I', DIM);
+  word(x, p.name, 30, 370, p.t0 + .25, t, '800 60px M', p.col, 'left', p.col === CY ? 16 : 0);
+  const c = ease.smooth(clamp((lt - .45) / .6)), n = Math.round(c * p.price / 10) * 10;
+  if (lt > .45) { x.font = '800 44px M'; x.fillStyle = INK; x.textAlign = 'left'; x.fillText('AED ' + fmt(n), 30, 440); const pw = x.measureText('AED ' + fmt(p.price)).width; x.font = '600 18px I'; x.fillStyle = DIM; x.fillText('/ month', 30 + pw + 12, 440); }
+  x.strokeStyle = 'rgba(245,242,236,.16)'; x.beginPath(); x.moveTo(30, 470); x.lineTo(30 + 480 * ease.out(clamp((lt - .6) / .4)), 470); x.stroke();
+  p.rows.forEach((r, i) => { const t0 = p.t0 + .8 + i * .22, k = clamp((t - t0) / .2); if (k <= 0) return; const y = 515 + i * 56;
+    x.save(); x.globalAlpha = k; x.translate((1 - ease.out(k)) * 60, 0);
+    x.fillStyle = p.col; x.fillRect(30, y - 14, 10, 10);
+    x.font = '600 21px I'; x.fillStyle = INK; x.textAlign = 'left'; x.fillText(r, 56, y - 3); x.restore();
+    x.strokeStyle = 'rgba(245,242,236,.08)'; x.beginPath(); x.moveTo(56, y + 18); x.lineTo(510, y + 18); x.stroke(); });
+}
+function summary(x, t) {
+  P.forEach((p, i) => { const px = 30 + i * 163, t0 = SUM + .1 + i * .15;
+    word(x, p.name, px, 330, t0, t, '800 24px M', p.col); word(x, fmt(p.price), px, 385, t0 + .08, t, '800 40px M', INK); word(x, 'AED / month', px, 410, t0 + .12, t, '600 12px I', DIM); });
+  x.strokeStyle = 'rgba(245,242,236,.16)'; const k = ease.out(clamp((t - SUM - .3) / .4));
+  for (const cx of [183, 346]) { x.beginPath(); x.moveTo(cx, 300); x.lineTo(cx, 300 + 125 * k); x.stroke(); }
+  word(x, 'ADD-ONS', 30, 500, SUM + .6, t, '700 12px I', DIM);
+  ['AI sales and booking agent', 'Performance marketing and SEO', 'Lead-generating automation'].forEach((s, i) => word(x, s, 30, 545 + i * 40, SUM + .7 + i * .12, t, '600 20px I', INK));
+  word(x, 'Pay as you go.', 30, 720, SUM + 1.1, t, '800 34px M', CY, 'left', 14);
+  word(x, 'Pay each 30 days. Stop any month.', 30, 755, SUM + 1.25, t, '600 16px I', DIM);
+  word(x, 'Prices exclude VAT. Platform costs billed at actual cost.', 30, 850, SUM + 1.4, t, '500 12px I', DIM);
+}
+function scene(x, t) {
+  x.fillStyle = '#0c0b0a'; x.fillRect(0, 0, 540, 960); const cur = [...P].reverse().find(p => t >= p.t0 - .2); bgText(x, t, (t >= SUM ? 'PAY AS YOU GO' : cur ? cur.name.toUpperCase() : 'PLANS') + ' · ', 780); x.save(); camOn(x, t, BEATS); grid(x, t); head(x, t);
+  const all = [...P.map(p => p.t0), SUM];
+  for (let i = 0; i < all.length; i++) {
+    const a = all[i], b = all[i + 1] ?? 99; if (t < a || t >= b + .35) continue;
+    const inK = ease.out(clamp((t - a) / .35)), outK = ease.in(clamp((t - b) / .35));
+    x.save(); x.translate(540 * (1 - inK) - 600 * outK, 0); i < 3 ? panel(x, P[i], t) : summary(x, t); x.restore();
+  }
+  x.restore();
+}
+const SL = [1.6, 5.0, 8.4, SUM];
+async function render(t) {
+  if (t >= ENDT) { drawNetwork(X, t, 1); ec.render(t - ENDT); return; }
+  ec.render(-1);
+  if (SL.some(a => t > a - .35 && t < a + .35)) { X.fillStyle = '#0c0b0a'; X.fillRect(0, 0, 540, 960); for (let k = 0; k < 10; k++) { scene(O, t + (k / 9 - .5) / 24); X.globalAlpha = 1 / (k + 1); X.drawImage(off, 0, 0); } X.globalAlpha = 1; }
+  else scene(X, t);
+}
+document.fonts.load('800 34px M').then(() => document.fonts.load('600 16px I')).then(() => document.fonts.ready).then(() => { render(0); window.render = render; window.__ready = true; });
+</script></body></html>

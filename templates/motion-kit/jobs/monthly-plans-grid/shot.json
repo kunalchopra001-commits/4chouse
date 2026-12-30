@@ -1,0 +1,35 @@
+{
+  "job": "monthly-plans-grid",
+  "idea": "Reel 10 of 10. Swiss-grid price card: 'Pick your engine size.' Liftoff, Orbit and Warp Speed slide in one by one with the exact site wording (posts, reels, posting rhythm, reports, website upgrade, add-on discounts), then a side-by-side summary with add-ons, pay as you go and VAT note. 4C end card.",
+  "fps": 24,
+  "duration": 19.0,
+  "size": [
+    540,
+    960
+  ],
+  "motion": {
+    "easing": "use: ease.out on landings, ease.smooth on counters",
+    "overshoot": "use: plan names and prices punch in and settle",
+    "follow_through": "skip: no loose parts",
+    "parallax": "skip: single flat layer",
+    "whip_pan": "use: each plan panel slides in fast from the right (three section changes)",
+    "motion_blur": "use: 10-sample blur on the panel slides only"
+  },
+  "look": {
+    "textures": "skip: pure type and grid; no imagery so the prices read",
+    "roughness_map": "skip: flat 2D Swiss-grid graphics",
+    "normal_map": "skip: flat 2D Swiss-grid graphics",
+    "ambient_occlusion": "skip: flat 2D Swiss-grid graphics",
+    "key_light": "skip: flat 2D Swiss-grid graphics",
+    "subsurface": "skip: flat 2D Swiss-grid graphics",
+    "emission_bloom": "use: cyan glow on highlighted words and the end card tile",
+    "planar_reflection": "skip: flat 2D Swiss-grid graphics",
+    "volumetric_light": "skip: flat 2D Swiss-grid graphics",
+    "depth_of_field": "skip: flat 2D Swiss-grid graphics",
+    "filmic_tone": "skip: clean graphic look; the stills keep their own grade"
+  },
+  "camera": {
+    "type": "2d",
+    "note": "fixed Swiss grid; motion comes from tiles landing, counters and one section slide"
+  }
+}

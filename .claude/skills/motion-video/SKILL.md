@@ -194,3 +194,4 @@ Check the plan against all six, and again before delivery.
   - MAGI-2 followed a seven-beat timestamped prompt (studio, label macro, terracotta, wet stone, bottle field, cap flare, dune) with the label correct in every beat. Speed it to 1.12× to fit the music.
   - For the final, swap the animatic labels for an "AI-GENERATED" tag, and change the end card `foot` from "Animatic by…".
   - Duck the music to about 0.28 under any spoken line, then run loudnorm to -14 LUFS.
+- **Swiss-grid code reels (reels 9 and 10, 30 Dec 2026):** the first renders were amber with 0.0% fast motion: words landing in place and slide transitions don't count. They passed (18.9% and 10.8%) after two changes: a 0.45 s camera punch (+7% scale) on every key landing (headline, counters, plan names, prices), and huge outline text scrolling behind at 260 px/s. Use real post stills for tiles. Take plan wording verbatim from index.html, and put "Prices exclude VAT" on any price reel.
