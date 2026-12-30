@@ -1,6 +1,6 @@
 {
   "job": "manifesto-without-the-slop",
-  "idea": "Reel 1 of 10. A fast manifesto montage: 28 cuts of cinematic Dubai characters (grey placeholders for now), one or two words per cut build the sentence 'most AI content looks like AI... your customers can tell... so we do it the slow way, just faster... AI content, without the slop. From AED 1,000 a month.' Four glitched 'what we avoid' slop shots in the first third. Ends on the 4C end card. Format inspired by a manifesto-montage reel; all shots, words and brands are our own.",
+  "idea": "Reel 1 of 10. A fast manifesto montage: 28 cuts of cinematic Dubai characters (AI storyboard stills), one or two words per cut build the sentence 'most AI content looks like AI... your customers can tell... so we fix it with direction, shot by shot... AI content, without the slop. From AED 1,000 a month.' Five 'what we avoid' slop shots in the first third (exaggerated emotion, jerky movement, fake steam, product out of proportion, wrong accents), played stuttered at 6 fps. Ends on the 4C end card. Format inspired by a manifesto-montage reel; all shots, words and brands are our own.",
   "fps": 24, "duration": 38.0, "size": [540, 960],
   "motion": {
     "easing": "use: every in-shot camera drift uses ease.smooth; every caption word lands with ease.out",
