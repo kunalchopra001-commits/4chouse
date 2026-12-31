@@ -1,0 +1,35 @@
+{
+  "job": "new-year-2027-robot-yard",
+  "idea": "4C House New Year 2027 film. A telephoto camera viewfinder (focus brackets, REC dot) glides across a night yard of identical robots standing in rows. It settles on one robot, which notices the lens, turns its head, waves, makes a heart with its hands and lifts a card reading 'Happy New Year 2027'. A quick close-up as its eyes turn red, then every robot in the yard powers on red, row by row, as a cheeky AI-uprising joke. Ends on the 4C end card. Original robot design; no weapons.",
+  "fps": 24,
+  "duration": 36.0,
+  "size": [
+    540,
+    960
+  ],
+  "motion": {
+    "easing": "use: smooth ease on every camera drift and on the counter; no punches or shake (Kunal's preference)",
+    "overshoot": "use: only the viewfinder's focus brackets snap in with a slight overshoot when they lock onto the robot",
+    "follow_through": "use: the robot's raised hand settles with a small bounce after the wave; the card wobbles slightly after it is lifted",
+    "parallax": "use: front rows of robots slide faster than back rows as the viewfinder pans",
+    "whip_pan": "skip: Kunal prefers smooth cuts; scenes join with straight cuts or short crossfades",
+    "motion_blur": "skip: no whips, so no blur needed"
+  },
+  "look": {
+    "textures": "skip: flat 2D stand-in; paper grain and stone come from the AI stills",
+    "roughness_map": "skip: flat 2D style",
+    "normal_map": "skip: flat 2D style",
+    "ambient_occlusion": "use: soft contact shadow under the cup in every scene so it never floats",
+    "key_light": "use: cold blue floodlights from above the yard; a warm practical light on the card; red eye glow at the end",
+    "subsurface": "skip: flat 2D style",
+    "emission_bloom": "use: robot eyes glow (soft white, then red) and the REC dot",
+    "planar_reflection": "use: the bottle mirrors in the wet black stone",
+    "volumetric_light": "use: light haze in the floodlight beams over the yard; no fake smoke",
+    "depth_of_field": "use: the viewfinder racks focus from the whole yard to the one robot",
+    "filmic_tone": "skip: flat 2D animatic; the grade is decided on the AI stills"
+  },
+  "camera": {
+    "type": "2d",
+    "note": "viewfinder glide across rows, slow settle and zoom on the robot, hold while it acts, cut to card close-up, quick eye close-up, wide pull back as rows power on; smooth only"
+  }
+}

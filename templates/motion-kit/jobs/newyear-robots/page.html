@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;font-weight:100 900;src:url(/fonts/montserrat-latin.woff2) format('woff2')}
+@font-face{font-family:I;font-weight:100 900;src:url(/fonts/inter-latin.woff2) format('woff2')}
+*{margin:0;box-sizing:border-box}html,body{width:540px;height:960px;overflow:hidden;background:#0c0b0a;color:#f5f5f5;font-family:I}
+canvas{position:absolute;inset:0}
+#lab{position:absolute;left:18px;top:18px;right:18px;font:600 10.5px/1.45 I;letter-spacing:.04em;color:rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.9)}
+#lab b{color:#ffc94d}
+#tag{position:absolute;right:18px;bottom:18px;font:700 10px I;letter-spacing:.18em;color:rgba(255,255,255,.55);text-shadow:0 1px 2px #000}
+</style></head><body>
+<canvas id="cv" width="540" height="960"></canvas>
+<div id="lab"></div><div id="tag">ANIMATIC · CODE-DRAWN STAND-INS</div>
+<script type="module">
+// 4C House New Year 2027: a camera viewfinder over a robot yard; one robot waves, makes a heart, lifts a card; eyes turn red; the yard powers on.
+import { ease, overshoot, prog, clamp, lerp } from '/kit/lib/motion.js';
+import { mountEndCard, drawNetwork } from '/kit/jobs/shared/endcard.js';
+const cv = document.getElementById('cv'), X = cv.getContext('2d'), lab = document.getElementById('lab');
+const ec = mountEndCard({ price: 'Happy New Year · 2027', line: 'See you in 2027.', sub: 'From all of us at 4C House.' });
+const RED = '#ff2a2a', YE = '#ffc94d';
+const SH = [ // [start, label]
+  [0.0, 'Viewfinder glides across rows of robots in a night yard'],
+  [5.0, 'Settles and zooms on one robot; it turns its head to the lens'],
+  [8.5, 'It waves'],
+  [11.5, 'It makes a heart with its hands'],
+  [14.5, 'It lifts a card'],
+  [18.5, 'Close-up of the card (text added in code)'],
+  [22.0, 'Quick close-up: its eyes turn red'],
+  [24.0, 'Wide: every robot powers on red, row by row'],
+];
+const ENDT = 30.0, TX = 270, TY = 470; // target robot position in the yard
+
+function robot(x, cx, by, s, o = {}) { // original design: rounded head with a visor, slim body
+  const { look = 0, armR = 0, armL = 0, heart = 0, card = 0, eye = 'off', t = 0 } = o;
+  x.save(); x.translate(cx, by); x.scale(s, s);
+  x.fillStyle = '#2b2f36'; x.fillRect(-18, -60, 12, 60); x.fillRect(6, -60, 12, 60); // legs
+  let g = x.createLinearGradient(-40, 0, 40, 0); g.addColorStop(0, '#9aa3ad'); g.addColorStop(.5, '#eef1f4'); g.addColorStop(1, '#8a939d');
+  x.fillStyle = g; x.beginPath(); x.roundRect(-38, -175, 76, 118, 22); x.fill(); // torso
+  x.fillStyle = '#2b2f36'; x.fillRect(-26, -130, 52, 8);
+  const arm = (side, lift, inward) => { x.save(); x.translate(side * 44, -160); x.rotate(side * (.15 + lift * 2.6) - side * inward * 1.2); x.fillStyle = g; x.beginPath(); x.roundRect(-9, 0, 18, 92, 9); x.fill(); x.fillStyle = '#2b2f36'; x.beginPath(); x.arc(0, 96, 11, 0, 7); x.fill(); x.restore(); };
+  arm(1, armR + heart * 1.0, heart * .5); arm(-1, armL + heart * 1.0, heart * .5);
+  if (heart > .7) { x.globalAlpha = (heart - .7) / .3; x.fillStyle = '#ff5a7a'; x.beginPath(); x.moveTo(0, -238); x.bezierCurveTo(-26, -262, -40, -230, 0, -206); x.bezierCurveTo(40, -230, 26, -262, 0, -238); x.fill(); x.globalAlpha = 1; }
+  x.save(); x.translate(0, -205); x.rotate(look * -.25); // head turns toward the lens
+  x.fillStyle = g; x.beginPath(); x.roundRect(-34, -34, 68, 62, 24); x.fill();
+  x.fillStyle = '#101317'; x.beginPath(); x.roundRect(-26, -16, 52, 22, 11); x.fill();
+  const ec2 = eye === 'red' ? RED : eye === 'white' ? '#e8f6ff' : '#2a3038';
+  x.fillStyle = ec2; if (eye !== 'off') { x.shadowColor = ec2; x.shadowBlur = 14; }
+  [-12, 12].forEach(ex => { x.beginPath(); x.arc(ex + look * 4, -5, 5, 0, 7); x.fill(); }); x.shadowBlur = 0;
+  x.restore();
+  if (card > 0) { const cy = lerp(-40, -300, ease.out(card)); x.save(); x.translate(0, cy); x.rotate(Math.sin(t * 3) * .02 * card); x.fillStyle = '#f7f3ea'; x.fillRect(-70, -50, 140, 90); x.fillStyle = '#c33'; x.font = '800 15px M'; x.textAlign = 'center'; x.fillText('HAPPY NEW', 0, -14); x.fillText('YEAR 2027', 0, 10); x.restore(); }
+  x.restore();
+}
+function yard(x, t, pan, zoom, rowsOn, fy = 480) {
+  x.save(); x.fillStyle = '#05070c'; x.fillRect(0, 0, 540, 960);
+  x.translate(270, 480); x.scale(zoom, zoom); x.translate(-270 - pan, -fy);
+  const g = x.createLinearGradient(0, 0, 0, 960); g.addColorStop(0, '#0b1220'); g.addColorStop(.45, '#141c2a'); g.addColorStop(1, '#22262c'); x.fillStyle = g; x.fillRect(-1200, -600, 3000, 2200);
+  [[-200, 0], [400, 0], [1000, 0]].forEach(([lx]) => { const b = x.createLinearGradient(lx, 0, lx, 700); b.addColorStop(0, 'rgba(170,200,255,.18)'); b.addColorStop(1, 'rgba(170,200,255,0)'); x.fillStyle = b; x.beginPath(); x.moveTo(lx - 10, 0); x.lineTo(lx + 10, 0); x.lineTo(lx + 220, 800); x.lineTo(lx - 220, 800); x.fill(); });
+  for (let r = 0; r < 5; r++) { const s = .35 + r * .16, y = 300 + r * 85, gap = 70 + r * 28, par = 1 - (4 - r) * .12;
+    for (let c = -8; c <= 12; c++) { const cx = TX + c * gap + pan * (1 - par); const isT = r === 4 && c === 0; if (isT) continue;
+      const on = rowsOn ? clamp((t - 24.4 - (4 - r) * .45 - Math.abs(c) * .03) / .2) : 0; robot(x, cx, y, s, { eye: on > .5 ? 'red' : 'off' }); } }
+  x.restore();
+}
+function viewfinder(x, t, lock) {
+  x.save(); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 3;
+  const m = lerp(60, 150, ease.out(lock)), cx = 270, cy = 470; // brackets close in when locked
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => { const px = cx + sx * m, py = cy + sy * m * 1.3; x.beginPath(); x.moveTo(px, py - sy * 24); x.lineTo(px, py); x.lineTo(px - sx * 24, py); x.stroke(); });
+  x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx - 10, cy); x.lineTo(cx + 10, cy); x.moveTo(cx, cy - 10); x.lineTo(cx, cy + 10); x.stroke();
+  x.fillStyle = '#ff3b30'; if (Math.floor(t * 2) % 2 === 0) { x.beginPath(); x.arc(46, 80, 8, 0, 7); x.fill(); }
+  x.font = '700 13px I'; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText('REC', 62, 85); x.textAlign = 'right';
+  x.fillText(`${(lerp(4, 18, lock)).toFixed(1)}x`, 500, 85); x.fillText(`00:00:${String(Math.floor(t)).padStart(2, '0')}:${String(Math.floor(t * 24) % 24).padStart(2, '0')}`, 500, 900);
+  x.strokeStyle = 'rgba(255,255,255,.25)'; x.strokeRect(24, 56, 492, 860); x.restore();
+}
+function scene(x, t) {
+  const i = SH.reduce((a, s, k) => (t >= s[0] ? k : a), 0);
+  if (i <= 4) { // in the viewfinder
+    const pan = i === 0 ? lerp(-420, 0, ease.smooth(t / 5)) : 0, zoom = i === 0 ? 1 : lerp(1, 1.8, ease.smooth(clamp((t - 5) / 2)));
+    const fy = lerp(480, 500, clamp((zoom - 1) / .8)); yard(x, t, pan, zoom, false, fy);
+    // the target robot, drawn over the yard at the same camera
+    x.save(); x.translate(270, 480); x.scale(zoom, zoom); x.translate(-270 - pan, -fy);
+    const look = ease.smooth(clamp((t - 6.6) / .9)), wave = t >= 8.5 && t < 11.5 ? .95 + Math.sin((t - 8.5) * 9) * .1 : 0;
+    const heart = t >= 11.5 && t < 14.5 ? ease.smooth(clamp((t - 11.6) / .8)) * (1 - ease.smooth(clamp((t - 14.0) / .4))) : 0;
+    const card = t >= 14.5 ? ease.smooth(clamp((t - 14.8) / 1.2)) : 0;
+    robot(x, TX, 300 + 4 * 85, .35 + 4 * .16, { look, armR: wave, heart, card, eye: 'white', t });
+    x.restore();
+    if (zoom > 1.4) { x.fillStyle = `rgba(0,0,0,${clamp((zoom - 1.4) / 1.2) * .25})`; x.fillRect(0, 0, 540, 960); }
+    viewfinder(x, t, ease.out(clamp((t - 5.4) / .5)));
+  } else if (i === 5) { // card close-up
+    const u = prog(t, 18.5, 3.5), z = lerp(1, 1.08, ease.smooth(u));
+    x.fillStyle = '#0e1118'; x.fillRect(0, 0, 540, 960); x.save(); x.translate(270, 480); x.scale(z, z); x.translate(-270, -480);
+    x.fillStyle = '#9aa3ad'; x.beginPath(); x.roundRect(40, 620, 120, 300, 40); x.fill(); x.beginPath(); x.roundRect(380, 620, 120, 300, 40); x.fill();
+    x.fillStyle = '#f7f3ea'; x.fillRect(70, 300, 400, 360);
+    x.fillStyle = '#c4332f'; x.font = '800 56px M'; x.textAlign = 'center'; x.fillText('HAPPY', 270, 410); x.fillText('NEW YEAR', 270, 480); x.fillStyle = '#1a1a1a'; x.font = '800 78px M'; x.fillText('2027', 270, 590);
+    x.restore();
+  } else if (i === 6) { // eyes turn red
+    x.fillStyle = '#0b0d11'; x.fillRect(0, 0, 540, 960);
+    x.fillStyle = '#d7dce2'; x.beginPath(); x.roundRect(20, 260, 500, 440, 160); x.fill(); x.fillStyle = '#0c0f13'; x.beginPath(); x.roundRect(70, 400, 400, 150, 75); x.fill();
+    const k = ease.smooth(clamp((t - 22.6) / .6)); const col = `rgb(${Math.round(lerp(232, 255, k))},${Math.round(lerp(246, 42, k))},${Math.round(lerp(255, 42, k))})`;
+    x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 40; [170, 370].forEach(ex => { x.beginPath(); x.arc(ex, 475, 42, 0, 7); x.fill(); }); x.shadowBlur = 0;
+  } else { // the yard powers on
+    const z = lerp(1.6, 1, ease.smooth(clamp((t - 24) / 3))); yard(x, t, 0, z, true);
+    x.save(); x.translate(270, 480); x.scale(z, z); x.translate(-270, -480); robot(x, TX, 300 + 4 * 85, .35 + 4 * .16, { eye: 'red', look: .3, t }); x.restore();
+  }
+  return i;
+}
+let last = -1;
+function render(t) {
+  if (t >= ENDT) { drawNetwork(X, t, 1); lab.innerHTML = ''; last = -1; ec.render(t - ENDT); return; }
+  ec.render(-1); const i = scene(X, t);
+  if (i !== last) { lab.innerHTML = `<b>SHOT ${String(i + 1).padStart(2, '0')}</b> · ${SH[i][1]}`; last = i; }
+}
+document.fonts.load('800 34px M').then(() => document.fonts.load('700 13px I')).then(() => document.fonts.ready).then(() => { render(0); window.render = render; window.__ready = true; });
+</script></body></html>
