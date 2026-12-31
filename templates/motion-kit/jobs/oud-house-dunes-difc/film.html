@@ -29,7 +29,7 @@ const SC = [ // [start, label]
   [23.0, 'The answer'],
 ];
 const RECEIPT = [[3.2, 'Desert location permit'], [4.9, 'Model + styling'], [6.7, 'Drone crew'], [10.2, 'DIFC film permit'], [13.2, 'Two shoot days'], [16.2, 'Lighting, grip, edit']];
-const TOTAL = 18.4, Q = 20.0, ANS = 23.0, ENDT = 25.6;
+const TOTAL = 18.4, Q = 19.2, ANS = 22.2, ENDT = 24.8;
 
 // seeded noise for sand grains
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -58,8 +58,10 @@ function woman(x, cx, by, s, t) { // seen from behind, abaya with follow-through
   x.beginPath(); x.moveTo(-15, -160); x.quadraticCurveTo(-40 - lag, -120, -60 - lag * 1.6, -96); x.lineTo(-14, -130); x.fill(); // shayla trailing in the wind
   x.restore();
 }
-const SEG = [[0, 3.0, 'take', 0], [3.0, 4.8, 'cap', 1.0], [4.8, 13.0, 'take', 3.0], [13.0, 14.6, 'oud', 1.2], [14.6, Q, 'take', 11.2]];
-const NFR = { take: 405, cap: 121, oud: 121 }, FR = new Map();
+// Kunal's order: bottle in sand -> hand opens it -> walk on the dunes -> city rises -> bakhoor -> into the courtyard -> holding the bottle.
+// Take cut points chosen from its frames: the woman appears at 2.75 s, the bottle leaves frame by 4.5 s, the courtyard starts at 10.7 s, the big bottle appears at 13.2 s.
+const SEG = [[0, 2.5, 'take', 0], [2.5, 4.3, 'cap', 1.0], [4.3, 10.3, 'take', 4.5], [10.3, 12.0, 'oud', 1.2], [12.0, 14.2, 'take', 11.0], [14.2, Q, 'hold', 0.0]];
+const NFR = { take: 405, cap: 121, oud: 121, hold: 117 }, FR = new Map();
 const load = (c, i) => { const k = c + i; if (!FR.has(k)) FR.set(k, new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/job/clips/${c}/${String(i).padStart(3, '0')}.jpg`; })); return FR.get(k); };
 const segAt = t => SEG.find(g => t >= g[0] && t < g[1]);
 async function footage(t) { const g = segAt(t); if (!g) return null; const i = Math.min(NFR[g[2]] - 1, Math.floor((g[3] + t - g[0]) * 24 + 1e-6)); return load(g[2], i); }
