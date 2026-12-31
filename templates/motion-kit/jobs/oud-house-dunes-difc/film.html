@@ -59,7 +59,7 @@ function woman(x, cx, by, s, t) { // seen from behind, abaya with follow-through
   x.restore();
 }
 const SEG = [[0, 3.0, 'take', 0], [3.0, 4.8, 'cap', 1.0], [4.8, 13.0, 'take', 3.0], [13.0, 14.6, 'oud', 1.2], [14.6, Q, 'take', 11.2]];
-const NFR = { take: 400, cap: 120, oud: 120 }, FR = new Map();
+const NFR = { take: 405, cap: 121, oud: 121 }, FR = new Map();
 const load = (c, i) => { const k = c + i; if (!FR.has(k)) FR.set(k, new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/job/clips/${c}/${String(i).padStart(3, '0')}.jpg`; })); return FR.get(k); };
 const segAt = t => SEG.find(g => t >= g[0] && t < g[1]);
 async function footage(t) { const g = segAt(t); if (!g) return null; const i = Math.min(NFR[g[2]] - 1, Math.floor((g[3] + t - g[0]) * 24 + 1e-6)); return load(g[2], i); }
@@ -84,8 +84,8 @@ function scene(x, t) {
   } else if (si === 6) { // the question
     x.fillStyle = '#0c0b0a'; x.fillRect(0, 0, 540, 960);
     const L = [['How much', 340], ['would this', 410], ['shoot cost?', 480]];
-    L.forEach(([w, y], i) => { const k = clamp((t - Q - .45 - i * .2) / .25); if (k <= 0) return; x.save(); x.translate(270, y); const sc = lerp(.7, 1, overshoot(k, 1.8)); x.scale(sc, sc); x.globalAlpha = Math.min(1, k * 2); x.fillStyle = i === 2 ? YE : '#f5f2ec'; x.font = '800 58px M'; x.textAlign = 'center'; x.fillText(w, 0, 0); x.restore(); });
-    const k = clamp((t - Q - 1.4) / .3); if (k > 0) { x.globalAlpha = k; x.fillStyle = 'rgba(245,242,236,.55)'; x.font = '600 18px I'; x.textAlign = 'center'; x.fillText('Drop your guess in the comments 👇', 270, 560); x.globalAlpha = 1; }
+    L.forEach(([w, y], i) => { const k = clamp((t - Q - .05 - i * .2) / .25); if (k <= 0) return; x.save(); x.translate(270, y); const sc = lerp(.7, 1, overshoot(k, 1.8)); x.scale(sc, sc); x.globalAlpha = Math.min(1, k * 2); x.fillStyle = i === 2 ? YE : '#f5f2ec'; x.font = '800 58px M'; x.textAlign = 'center'; x.fillText(w, 0, 0); x.restore(); });
+    const k = clamp((t - Q - 1.0) / .3); if (k > 0) { x.globalAlpha = k; x.fillStyle = 'rgba(245,242,236,.55)'; x.font = '600 18px I'; x.textAlign = 'center'; x.fillText('Drop your guess in the comments 👇', 270, 560); x.globalAlpha = 1; }
   } else { // the answer
     x.fillStyle = '#0c0b0a'; x.fillRect(0, 0, 540, 960);
     const a = clamp((t - ANS - .1) / .25), b = clamp((t - ANS - 1.0) / .3);
@@ -113,7 +113,7 @@ async function render(t) {
   if (t >= ENDT) { drawNetwork(X, t, 1); lab.innerHTML = ''; lastSi = -1; ec.render(t - ENDT); return; }
   ec.render(-1); let si;
   if (t < Q + .3) { const g = segAt(Math.min(t, Q - .01)); CUR = await footage(Math.min(t, Q - .01)); PREV = g && g[0] > 0 && t - g[0] < .2 ? await footage(g[0] - .01) : null; }
-  if (t > Q - .3 && t < Q + .3) { si = scene(X, t); X.fillStyle = `rgba(0,0,0,${1 - Math.abs(t - Q) / .3})`; X.fillRect(0, 0, 540, 960); }
+  if (t > Q - .25 && t < Q) { si = scene(X, t); X.fillStyle = `rgba(12,11,10,${(t - Q + .25) / .25})`; X.fillRect(0, 0, 540, 960); }
   else si = scene(X, t);
 
 }
