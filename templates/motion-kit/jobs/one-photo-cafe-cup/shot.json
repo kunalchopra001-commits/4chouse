@@ -1,0 +1,35 @@
+{
+  "job": "one-photo-whole-campaign-cafe-cup",
+  "idea": "Reel 7 of 10. One product photo of a takeaway cup from a fictional Dubai cafe, SAHAR Coffee, becomes a whole campaign in one continuous camera move: studio sweep, push into the sleeve logo with steam, pull out to a top-down latte-art pour, whip to a sunny Jumeirah terrace table with moving palm shadows, a hand carrying the cup past a Marina window, pull out over a field of cups, whip to the beach boardwalk at golden hour, logo lockup, 4C end card. The cup is a code-drawn stand-in; the final uses AI stills and one MAGI-2 take. Brand, scenes and words are our own.",
+  "fps": 24,
+  "duration": 25.0,
+  "size": [
+    540,
+    960
+  ],
+  "motion": {
+    "easing": "use: smooth camera on holds, ease.in on the push into the label, ease.out on the pull back out",
+    "overshoot": "use: caption words land slightly big and settle; the 4C tile pops on the end card",
+    "follow_through": "use: the pour stream sways after the jug tilts back; steam curls keep drifting after the cup stops",
+    "parallax": "use: palm shadows slide across the terrace slower than the camera; Marina towers behind the window move slower than the hand",
+    "whip_pan": "use: twice, pour to terrace and field of cups to boardwalk, each hiding a scene change",
+    "motion_blur": "use: 14 samples on both whip pans"
+  },
+  "look": {
+    "textures": "skip: flat 2D stand-in; paper grain and stone come from the AI stills",
+    "roughness_map": "skip: flat 2D style",
+    "normal_map": "skip: flat 2D style",
+    "ambient_occlusion": "use: soft contact shadow under the cup in every scene so it never floats",
+    "key_light": "use: one key per scene (studio top, window light on the pour, noon sun through palms, cool daylight at the window, top light on the field, low golden sun on the boardwalk)",
+    "subsurface": "skip: flat 2D style",
+    "emission_bloom": "use: only the sun flare on the cap macro and the end card tile",
+    "planar_reflection": "use: the bottle mirrors in the wet black stone",
+    "volumetric_light": "skip: flat 2D; steam is a few soft translucent curls, never thick cartoon clouds (our own slop rule)",
+    "depth_of_field": "skip: flat 2D style; the macro stills are prompted with shallow focus",
+    "filmic_tone": "skip: flat 2D animatic; the grade is decided on the AI stills"
+  },
+  "camera": {
+    "type": "2d",
+    "note": "one continuous move: push, pull, whip, glide with the hand, pull out, whip, settle; never three pushes in a row"
+  }
+}
