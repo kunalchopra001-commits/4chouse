@@ -1,8 +1,8 @@
 {
   "job": "new-year-2027-robot-yard",
-  "idea": "4C House New Year 2027 film. A telephoto camera viewfinder (focus brackets, REC dot) glides across a night yard of identical robots standing in rows. It settles on one robot, which notices the lens, turns its head, waves, makes a heart with its hands and lifts a card reading 'Happy New Year 2027'. A quick close-up as its eyes turn red, then every robot in the yard powers on red, row by row, as a cheeky AI-uprising joke. Ends on the 4C end card. Original robot design; no weapons.",
+  "idea": "4C House New Year 2027 code film v2. A fixed CCTV camera (CAM 04, Warehouse B, timestamp 23:59) watches rows of parked humanoid androids. One wakes (eyes flicker white), steps out, waves at the camera, makes a heart with its hands, walks out of frame, returns with a plywood board painted HAPPY NEW YEAR 2027 in red horror-style letters, drops it face down, its eyes turn red, and every other head snaps to the camera with red eyes. Cut to black, NO SIGNAL, 4C end card. Original robot design, no weapons.",
   "fps": 24,
-  "duration": 36.0,
+  "duration": 34.5,
   "size": [
     540,
     960
@@ -16,20 +16,21 @@
     "motion_blur": "skip: no whips, so no blur needed"
   },
   "look": {
-    "textures": "skip: flat 2D stand-in; paper grain and stone come from the AI stills",
-    "roughness_map": "skip: flat 2D style",
-    "normal_map": "skip: flat 2D style",
-    "ambient_occlusion": "use: soft contact shadow under the cup in every scene so it never floats",
-    "key_light": "use: cold blue floodlights from above the yard; a warm practical light on the card; red eye glow at the end",
+    "textures": "use: white plastic shells with panel seams, graphite joints, brick walls, cardboard boxes, plywood board",
+    "roughness_map": "use: scuffed matte vs polished patches on the shells; wet vs dry patches on the concrete",
+    "normal_map": "use: panel seams on the shells, brushed joints, brick and plywood grain catching the light",
+    "ambient_occlusion": "use: soft shadow under the robots' feet and between the rows",
+    "key_light": "use: one warm spot from the upper left over the rows; cool fill",
     "subsurface": "skip: flat 2D style",
-    "emission_bloom": "use: robot eyes glow (soft white, then red) and the REC dot",
-    "planar_reflection": "use: the bottle mirrors in the wet black stone",
-    "volumetric_light": "use: light haze in the floodlight beams over the yard; no fake smoke",
-    "depth_of_field": "use: the viewfinder racks focus from the whole yard to the one robot",
-    "filmic_tone": "skip: flat 2D animatic; the grade is decided on the AI stills"
+    "emission_bloom": "use: ceiling lamps, the EXIT sign and the robot eyes (white, then red) with a halo",
+    "planar_reflection": "use: the wet concrete floor mirrors robots, lamps and red eyes",
+    "volumetric_light": "use: haze in the light shafts under each ceiling lamp",
+    "depth_of_field": "use: the PTZ zoom keeps the hero robot sharp and softens the rows behind",
+    "filmic_tone": "use: ACES film roll-off, then a CCTV grade: desaturated green-grey, reds kept, scanlines, grain",
+    "subsurface_scattering": "use: faint warm glow through the white shells and the lamp diffusers"
   },
   "camera": {
-    "type": "2d",
-    "note": "viewfinder glide across rows, slow settle and zoom on the robot, hold while it acts, cut to card close-up, quick eye close-up, wide pull back as rows power on; smooth only"
+    "type": "3d",
+    "note": "fixed high corner CCTV camera; smooth PTZ zoom in on the hero for the wave/heart and board, smooth zoom back out; no shake, hard cut to black"
   }
 }

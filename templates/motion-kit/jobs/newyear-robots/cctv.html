@@ -1,0 +1,161 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(/fonts/montserrat-latin.woff2);font-weight:100 900}@font-face{font-family:I;src:url(/fonts/inter-latin.woff2);font-weight:100 900}
+@font-face{font-family:Creep;src:url(/job/Creepster-Regular.ttf)}
+*{margin:0;box-sizing:border-box}body{width:540px;height:960px;background:#000;overflow:hidden;position:relative;color:#fff;font-family:I}canvas{position:absolute;inset:0}
+</style><canvas id="o" width="540" height="960"></canvas>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// 4C House New Year 2027, code film v2: CCTV view of a robot warehouse. One android wakes, waves, makes a heart,
+// leaves frame, returns with a "HAPPY NEW YEAR" board, drops it, eyes go red, every head snaps to the camera. Cut to black.
+// The eleven look terms come from /kit/lib/look.js; the CCTV grade, scanlines and timestamp are drawn on top in 2D.
+import { createStage, textures, maps, rng, FULL } from '/kit/lib/look.js';
+import { ease, overshoot, prog, clamp, lerp } from '/kit/lib/motion.js';
+import { mountEndCard, drawNetwork } from '/kit/jobs/shared/endcard.js';
+await document.fonts.load('40px Creep'); await document.fonts.load('800 30px M'); await document.fonts.load('600 14px I');
+const W = 540, H = 960, ctx = o.getContext('2d', { willReadFrequently: true });
+const st = createStage(W, H, { ground: '#07080a', exposure: .82 }), { THREE, scene, camera, surface } = st;
+st.opt.night = 1; st.opt.keyPower = 48; st.opt.glowPower = 2.2; st.opt.bloom = .32; st.opt.aperture = .0022;
+const ec = mountEndCard({ price: 'Happy New Year · 2027', line: 'See you in 2027.', sub: 'From all of us at 4C House.', foot: 'Code-built film · 4C House · Dubai' });
+
+// ---------- materials (textures, roughness map, normal map, subsurface) ----------
+const panels = maps(256, (c, h, g, S) => { // white robot shell: panel seams (normal map), scuffed matte vs polished (roughness map)
+  const r = rng(7); c.fillStyle = '#d4d1cb'; c.fillRect(0, 0, S, S); h.fillStyle = '#bbb'; h.fillRect(0, 0, S, S); g.fillStyle = '#7a7a7a'; g.fillRect(0, 0, S, S);
+  for (const k of [S * .33, S * .71]) { c.fillStyle = '#9a9894'; c.fillRect(0, k, S, 2); h.fillStyle = '#222'; h.fillRect(0, k - 1, S, 4); }
+  c.fillRect(S * .5, 0, 2, S * .33); h.fillRect(S * .5 - 1, 0, 4, S * .33);
+  for (let i = 0; i < 260; i++) { const x = r() * S, y = r() * S, w = 2 + r() * 14; g.fillStyle = `rgba(230,230,230,${.2 + r() * .4})`; g.fillRect(x, y, w, 1 + r() * 2); c.fillStyle = 'rgba(120,110,100,.12)'; c.fillRect(x, y, w, 1); }
+}, 3);
+const joints = maps(128, (c, h, g, S) => { // graphite joints: brushed metal, worn shiny edges
+  const r = rng(8); c.fillStyle = '#2a2d31'; c.fillRect(0, 0, S, S); h.fillStyle = '#888'; h.fillRect(0, 0, S, S); g.fillStyle = '#6a6a6a'; g.fillRect(0, 0, S, S);
+  for (let y = 0; y < S; y++) { const v = r(); c.fillStyle = `rgba(255,255,255,${v * .05})`; c.fillRect(0, y, S, 1); h.fillStyle = `rgba(255,255,255,${v * .3})`; h.fillRect(0, y, S, 1); }
+  for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(20,20,20,.7)'; g.fillRect(r() * S, r() * S, 6 + r() * 20, 2); }
+}, 1.5);
+const ply = maps(256, (c, h, g, S) => { // plywood board: grain lines, knots
+  const r = rng(9); c.fillStyle = '#b48a5c'; c.fillRect(0, 0, S, S); h.fillStyle = '#888'; h.fillRect(0, 0, S, S); g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, S, S);
+  for (let y = 0; y < S; y += 2) { const a = Math.sin(y * .09 + r()) * .5 + .5; c.fillStyle = `rgba(90,55,25,${a * .18})`; c.fillRect(0, y, S, 2); h.fillStyle = `rgba(255,255,255,${a * .25})`; h.fillRect(0, y, S, 2); }
+  for (let i = 0; i < 4; i++) { const x = r() * S, y = r() * S; c.fillStyle = 'rgba(70,40,15,.5)'; c.beginPath(); c.ellipse(x, y, 7, 4, 0, 0, 7); c.fill(); }
+}, 1.2);
+const shell = surface({ set: panels, repeat: [1, 1], roughness: .45, plain: '#cfcfcf', inside: '#ffe2c8' });
+const metal = surface({ set: joints, repeat: [2, 2], roughness: .35, metalness: .85, plain: '#666' });
+const visor = surface({ color: '#050608', plain: '#222', roughness: .08, metalness: .3 });
+
+// ---------- warehouse ----------
+st.wetFloor({ set: textures.wetGround(4), repeat: [16, 16], roughness: .7 });
+const box = (x, y, z) => new THREE.BoxGeometry(x, y, z), M = (g, m, x, y, z, p = scene) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; p.add(q); return q; };
+M(box(26, 9, .4), surface({ set: textures.brick(3), repeat: [7, 3], roughness: .85 }), 0, 4.5, -6.2);
+M(box(.4, 9, 20), surface({ set: textures.brick(5), repeat: [5, 3], roughness: .85 }), -9, 4.5, 2);
+const yellow = surface({ color: '#d9a413', plain: '#999', roughness: .6 });
+for (let i = -1; i < 2; i++) { const s = M(box(9, .01, .12), yellow, 0, .006, 2.55 - i * 0 + (i > 0 ? -6.2 : 0) * 0, scene); s.position.z = [2.6, -4.6, 2.6][i + 1]; s.visible = i < 1; s.receiveShadow = true; s.castShadow = false; }
+// shelving racks with cardboard boxes at the back
+const rack = surface({ color: '#28507a', plain: '#777', roughness: .5, metalness: .6 }), card = textures.cardboard(4);
+for (const x of [-6.4, -3.2, 3.2, 6.4]) { for (const y of [0, 1.3, 2.6]) M(box(2.8, .08, 1), rack, x, y + .05, -5.4); for (const dx of [-1.35, 1.35]) M(box(.08, 3.4, 1), rack, x + dx, 1.7, -5.4);
+  const q = rng(x * 10 + 50); for (const y of [.1, 1.4]) for (let k = 0; k < 3; k++) if (q() > .25) { const s = .5 + q() * .35; M(box(s, s * .8, .7), surface({ set: card, roughness: .85, plain: '#999' }), x - .9 + k * .9, y + s * .4, -5.4); } }
+// ceiling fixtures (emission + bloom) and their light shafts (volumetric light)
+const lamp = surface({ color: '#fff6e0', plain: '#bbb', glow: '#ffe7b8', inside: '#ffd9a0' }); lamp.userData.glow = 1.4;
+for (const [x, z] of [[-3.4, -1.5], [0.6, -1.5], [4.6, -1.5], [-3.4, 2.8], [0.6, 2.8]]) { M(box(1.6, .08, .26), metal, x, 6.05, z).castShadow = false; M(box(1.5, .04, .18), lamp, x, 6.0, z).castShadow = false; st.beam([x, 6.0, z], [x + .3, 0, z + .4], 1.5, { color: '#ffe1a8', power: .16 }); }
+const exitM = surface({ color: '#1c8a3a', plain: '#888', glow: '#2bff6a' }); exitM.userData.glow = .9; M(box(.7, .26, .06), exitM, 5.6, 4.2, -5.98);
+st.key.position.set(-5, 7.5, 4.5); st.key.target.position.set(0, .3, -.6); st.key.color.set('#ffdcaa'); st.key.angle = .62; // key light: warm, upper left
+st.hemi.color.set('#bcd3ff');
+
+// ---------- androids ----------
+const robots = [], up = new THREE.Vector3(0, -1, 0);
+function android(x, z, seed) {
+  const R = { root: new THREE.Group() }, G = (p, y = 0, xx = 0, zz = 0) => { const g = new THREE.Group(); g.position.set(xx, y, zz); p.add(g); return g; };
+  R.root.position.set(x, 0, z); scene.add(R.root);
+  const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 16);
+  R.hips = G(R.root, .95); M(cap(.13, .08), metal, 0, 0, 0, R.hips).scale.set(1.25, 1, .9);
+  R.legs = [-1, 1].map(s => { const hip = G(R.hips, -.02, s * .11), knee = G(hip, -.44); M(cap(.07, .3), shell, 0, -.22, 0, hip); M(new THREE.SphereGeometry(.065, 16, 12), metal, 0, 0, 0, knee); M(cap(.06, .3), shell, 0, -.22, 0, knee); M(box(.12, .07, .26), metal, 0, -.46, .05, knee); return { hip, knee }; });
+  R.torso = G(R.hips, .05); const t = M(cap(.17, .26), shell, 0, .3, 0, R.torso); t.scale.set(1.25, 1, .8); M(box(.2, .05, .02), metal, 0, .36, .14, R.torso);
+  R.neck = G(R.torso, .6); M(new THREE.CylinderGeometry(.045, .055, .09, 14), metal, 0, .03, 0, R.neck);
+  R.head = G(R.neck, .08); const hd = M(new THREE.SphereGeometry(.13, 28, 20), shell, 0, .11, 0, R.head); hd.scale.set(1, 1.12, 1.05);
+  const vz = M(new THREE.CapsuleGeometry(.05, .15, 6, 16), visor, 0, .13, .085, R.head); vz.rotation.z = Math.PI / 2; vz.scale.set(1, 1, .7);
+  R.eyeM = new THREE.MeshStandardMaterial({ color: '#111', emissive: '#000', roughness: .3 }); R.eyeM.userData.glow = 1;
+  R.eyes = [-1, 1].map(s => M(new THREE.CapsuleGeometry(.024, .035, 4, 10), R.eyeM, s * .055, .13, .125, R.head));
+  R.arms = [-1, 1].map(s => { const sh = G(R.torso, .52, s * .25), el = G(sh, -.3); M(new THREE.SphereGeometry(.07, 16, 12), metal, 0, 0, 0, sh); M(cap(.055, .2), shell, 0, -.15, 0, sh); M(new THREE.SphereGeometry(.05, 14, 10), metal, 0, 0, 0, el); M(cap(.048, .18), shell, 0, -.14, 0, el);
+    const hand = G(el, -.29); const hs = new THREE.Shape(); hs.moveTo(0, -.07); hs.bezierCurveTo(.02 * -s, -.04, .09 * -s, -.01, .085 * -s, .035); hs.bezierCurveTo(.08 * -s, .075, .03 * -s, .08, 0, .045); hs.lineTo(0, -.07); // half a heart: two hands make a whole one
+    const hm = M(new THREE.ExtrudeGeometry(hs, { depth: .03, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 2 }), metal, 0, -.02, -.015, hand); return { sh, el, hand, hm, s }; });
+  R.lookYaw = 0; R.lookPitch = 0; robots.push(R); return R;
+}
+const aim = (A, upDir, foreDir) => { const q1 = new THREE.Quaternion().setFromUnitVectors(up, upDir.clone().normalize()); A.sh.quaternion.copy(q1); const q2 = new THREE.Quaternion().setFromUnitVectors(up, foreDir.clone().normalize()); A.el.quaternion.copy(q1.clone().invert().multiply(q2)); };
+const V = (x, y, z) => new THREE.Vector3(x, y, z), vl = (a, b, k) => a.clone().lerp(b, k);
+const ROWS = [2.0, .6, -.8, -2.2], COLS = [-3.3, -2.2, -1.1, 0, 1.1, 2.2, 3.3];
+ROWS.forEach((z, r) => COLS.forEach((x, c) => { const R = android(x + (r % 2) * .0, z, r * 10 + c); R.hero = r === 0 && c === 3; }));
+const hero = robots.find(R => R.hero);
+// board, held in front of the chest
+const bc = document.createElement('canvas'); bc.width = 512; bc.height = 340; { const g = bc.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 340); }
+const btx = new THREE.CanvasTexture(bc); btx.colorSpace = THREE.SRGBColorSpace;
+const boardFace = new THREE.MeshStandardMaterial({ map: btx, roughness: .8, emissive: '#ffffff', emissiveMap: btx, emissiveIntensity: .35 });
+const plyM = surface({ set: ply, repeat: [1, 1], roughness: .8, plain: '#aaa' });
+function paintBoard() { const g = bc.getContext('2d'), i = new Image(); g.drawImage(ply.map.image, 0, 0, 512, 340); g.fillStyle = 'rgba(255,240,215,.25)'; g.fillRect(0, 0, 512, 340);
+  g.textAlign = 'center'; g.fillStyle = '#e8090b'; g.shadowColor = 'rgba(80,0,0,.6)'; g.shadowBlur = 4; g.font = '92px Creep'; g.fillText('HAPPY', 256, 128); g.fillText('NEW YEAR', 256, 228); g.font = '64px Creep'; g.fillText('2027', 256, 306);
+  g.shadowBlur = 0; for (let k = 0; k < 18; k++) { const x = 60 + (k * 97) % 400, y = 130 + (k * 53) % 180; g.fillRect(x, y, 3, 10 + (k * 7) % 26); } btx.needsUpdate = true; } // paint drips
+paintBoard();
+const board = new THREE.Group(); hero.root.add(board); M(box(.92, .62, .025), plyM, 0, 0, -.014, board); const bf = M(new THREE.PlaneGeometry(.9, .6), boardFace, 0, 0, .0, board); bf.castShadow = false;
+st.set(FULL); st.opt.brandSafe = false;
+
+// ---------- timeline ----------
+const CAM = V(4.6, 4.9, 7.4), LOOKW = V(-.1, .5, -.6), HERO0 = hero.root.position.clone();
+const T = { wake: 3.0, step: 4.2, wave: 5.6, heart: 9.0, leave: 12.0, back: 16.4, hold: 19.4, drop: 23.4, red: 24.4, turn: 26.3, black: 28.2, nosig: 28.5, end: 30.2 };
+const yawTo = (R, p) => Math.atan2(CAM.x - p.x, CAM.z - p.z);
+function walkPose(R, ph, k) { R.legs.forEach((L, i) => { const a = Math.sin(ph + i * Math.PI) * .45 * k; L.hip.rotation.x = -a; L.knee.rotation.x = Math.max(0, Math.sin(ph + i * Math.PI + 1.2)) * .7 * k; }); R.hips.position.y = .95 - Math.abs(Math.sin(ph)) * .025 * k; }
+function rest(R) { R.root.rotation.y = 0; R.hips.position.y = .95; R.legs.forEach(L => { L.hip.rotation.x = 0; L.knee.rotation.x = 0; }); R.torso.rotation.set(.05, 0, 0); R.head.rotation.set(.35, 0, 0); R.neck.rotation.set(0, 0, 0);
+  R.arms.forEach(A => aim(A, V(A.s * .12, -1, .04), V(A.s * .06, -1, .14))); R.eyeM.emissive.set('#000'); }
+function pose(t) {
+  robots.forEach(rest); board.visible = false;
+  const H = hero, cam = yawTo(H, H.root.position);
+  // wake: eyes flicker on (white), head lifts, one step forward, turn to the camera
+  if (t >= T.wake) { const f = t - T.wake, flick = f < .6 ? +(Math.sin(f * 60) > 0) : 1; H.eyeM.emissive.setRGB(2.6, 3, 3.4).multiplyScalar(flick); H.head.rotation.x = lerp(.35, -.05, ease.smooth(prog(t, T.wake + .3, .9))); }
+  const turnK = ease.smooth(prog(t, T.step, 1.1)); H.root.rotation.y = lerp(0, cam * .9, turnK);
+  let pos = HERO0.clone(); if (t >= T.step && t < T.step + 1.1) walkPose(H, (t - T.step) * 7, Math.sin(prog(t, T.step, 1.1) * Math.PI)); pos.z += .35 * ease.smooth(prog(t, T.step, 1.1));
+  // wave
+  if (t >= T.wave && t < T.heart + .2) { const k = ease.smooth(prog(t, T.wave, .5)) * (1 - ease.smooth(prog(t, T.heart - .3, .5))), w = Math.sin((t - T.wave) * 9);
+    const A = H.arms[0]; aim(A, vl(V(-.12, -1, .04), V(-.8, .55, .25), k), vl(V(-.06, -1, .14), V(-.1 + w * .55, 1, .25), k)); H.head.rotation.z = w * .05 * k; }
+  // heart with the hands, in front of the chest
+  if (t >= T.heart - .2 && t < T.leave + .3) { const k = ease.smooth(prog(t, T.heart - .2, .7)) * (1 - ease.smooth(prog(t, T.leave - .3, .5)));
+    H.arms.forEach(A => aim(A, vl(V(A.s * .12, -1, .04), V(A.s * .06, -.32, .95), k), vl(V(A.s * .06, -1, .14), V(-A.s * .8, .25, .55), k))); H.head.rotation.x = lerp(H.head.rotation.x, .12, k); H.torso.rotation.x = .05 + Math.sin((t - T.heart) * 3) * .02 * k; }
+  // leave frame to the left, come back with the board
+  const outX = -6.2;
+  if (t >= T.leave && t < T.back) { const u = prog(t, T.leave, 2.6); H.root.rotation.y = lerp(cam * .9, -Math.PI / 2, ease.smooth(prog(t, T.leave, .5))); pos.x = lerp(HERO0.x, outX, ease.in(u) * .4 + u * .6); if (u < 1) walkPose(H, (t - T.leave) * 7, 1); }
+  if (t >= T.back) { const u = prog(t, T.back, 2.8); board.visible = true; pos.x = lerp(outX, HERO0.x, ease.out(u)); H.root.rotation.y = lerp(Math.PI / 2, cam * .9, ease.smooth(prog(t, T.back + 2.2, .7)));
+    if (u < 1) walkPose(H, (t - T.back) * 7, 1 - ease.smooth(prog(t, T.back + 2.3, .5))); }
+  // holding the board up
+  if (t >= T.back && t < T.drop + .1) { H.arms.forEach(A => aim(A, V(A.s * .1, -.55, .85), V(A.s * .05, .5, .8))); const lift = ease.smooth(prog(t, T.hold, .6)), sway = Math.sin(t * 2.2) * .012;
+    board.position.set(0, lerp(1.25, 1.55, lift) + sway, .38); board.rotation.set(-.08, 0, sway * 2); }
+  // drop: falls forward onto its face with a small bounce
+  if (t >= T.drop) { const u = prog(t, T.drop, .55), b = u < 1 ? ease.in(u) : 1, land = prog(t, T.drop + .55, .35);
+    board.position.set(0, lerp(1.55, .02, b) + Math.sin(land * Math.PI) * .05 * (land < 1 ? 1 : 0), lerp(.38, .75, b)); board.rotation.set(lerp(-.08, Math.PI / 2, b), 0, lerp(0, .15, b));
+    H.arms.forEach(A => aim(A, vl(V(A.s * .1, -.55, .85), V(A.s * .12, -1, .1), ease.smooth(prog(t, T.drop, .5))), vl(V(A.s * .05, .5, .8), V(A.s * .06, -1, .2), ease.smooth(prog(t, T.drop, .5))))); }
+  if (t >= T.red) { const k = ease.smooth(prog(t, T.red, .5)); H.eyeM.emissive.setRGB(lerp(.85, 3.2, k), lerp(.94, .05, k), lerp(1, .04, k)); H.head.rotation.x = lerp(H.head.rotation.x, .08, k); }
+  H.root.position.copy(pos);
+  // every other head snaps to the camera at the same moment, eyes red
+  if (t >= T.turn) { const k = overshoot(prog(t, T.turn, .3), 1.4); robots.forEach(R => { if (R === H) return; const p = R.root.position, yaw = Math.atan2(CAM.x - p.x, CAM.z - p.z), dist = Math.hypot(CAM.x - p.x, CAM.z - p.z), pitch = -Math.atan2(CAM.y - 1.7, dist);
+    R.head.rotation.set(lerp(.35, pitch, clamp(k, 0, 1.1)), yaw * k, 0); R.eyeM.emissive.setRGB(9, .12, .1).multiplyScalar(clamp(prog(t, T.turn + .05, .15))); }); }
+}
+// CCTV: fixed corner camera; a smooth PTZ zoom onto the hero while it performs, back to wide for the ending
+function cctv(t) {
+  const z1 = ease.smooth(prog(t, T.wave - .4, 1.4)) * (1 - ease.smooth(prog(t, T.leave, 1.2))), z2 = ease.smooth(prog(t, T.hold - .2, 1.3)) * (1 - ease.smooth(prog(t, T.red + .8, 1.0)));
+  const z = Math.max(z1, z2), tgt = vl(LOOKW, V(hero.root.position.x, 1.25, hero.root.position.z), z * .9);
+  camera.position.copy(CAM); camera.fov = lerp(60, 26, z); camera.updateProjectionMatrix(); camera.lookAt(tgt);
+  return CAM.distanceTo(V(hero.root.position.x, 1.2, hero.root.position.z)) * lerp(1.0, 1, z);
+}
+// ---------- CCTV grade, drawn in 2D: desaturated green-grey picture, reds kept, scanlines, grain, timestamp ----------
+const noise = rng(99);
+function grade(t) {
+  const im = ctx.getImageData(0, 0, W, H), d = im.data, n0 = Math.floor(t * 24) * 7919;
+  for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2], y = .3 * r + .59 * g + .11 * b, red = clamp((r - Math.max(g, b) - 22) / 50), k = .85 * (1 - red), yc = clamp((y / 255 - .5) * 1.3 + .47, 0, 1) * 255, sc = yc / Math.max(y, 1);
+    const nz = ((((i >> 2) * 1103515245 + n0) >>> 16) & 255) / 255 - .5, line = ((i >> 2) / W | 0) % 3 === 0 ? .9 : 1;
+    d[i] = (lerp(r * sc, yc * .94, k) + nz * 16) * line; d[i + 1] = (lerp(g * sc, yc * 1.04, k) + nz * 16) * line; d[i + 2] = (lerp(b * sc, yc * .92, k) + nz * 16) * line; }
+  ctx.putImageData(im, 0, 0);
+  const v = ctx.createRadialGradient(270, 480, 260, 270, 480, 620); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  ctx.font = '600 15px I'; ctx.fillStyle = 'rgba(235,240,235,.9)'; ctx.textAlign = 'left'; ctx.fillText('CAM 04  ·  WAREHOUSE B', 26, 46);
+  const s = Math.floor(48 + t) % 60, m = 59 - (t > 12 ? 0 : 0); ctx.textAlign = 'right'; ctx.fillText(`31-12-2026  23:${t < 12 ? 59 : 59}:${String(Math.min(59, Math.floor(30 + t))).padStart(2, '0')}`, 514, 46);
+  if (Math.floor(t * 1.5) % 2 === 0) { ctx.fillStyle = '#ff2b2b'; ctx.beginPath(); ctx.arc(32, 916, 7, 0, 7); ctx.fill(); } ctx.fillStyle = 'rgba(235,240,235,.9)'; ctx.textAlign = 'left'; ctx.fillText('REC', 46, 921);
+  ctx.textAlign = 'right'; ctx.fillText(t > T.wave - .4 && t < T.leave + 1 || t > T.hold - .2 && t < T.red + 1.6 ? 'PTZ ZOOM' : 'WIDE', 514, 921);
+  ctx.fillStyle = 'rgba(235,240,235,.75)'; ctx.font = '600 11px I'; ctx.textAlign = 'left'; ctx.fillText('CODE-BUILT FILM · 4C HOUSE', 26, 66);
+}
+window.render = async t => {
+  if (t >= T.end) { drawNetwork(ctx, t, 1); ec.render(t - T.end); return; } ec.render(-1);
+  if (t >= T.black) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); if (t >= T.nosig) { ctx.font = '700 18px I'; ctx.fillStyle = `rgba(235,240,235,${Math.floor(t * 2) % 2 ? .85 : .55})`; ctx.textAlign = 'center'; ctx.fillText('NO SIGNAL', 270, 486); ctx.font = '600 12px I'; ctx.fillText('CAM 04', 270, 508); } return; }
+  pose(t); const focus = cctv(t); st.draw({ focus, time: t }); ctx.drawImage(st.canvas, 0, 0, W, H); grade(t);
+};
+await window.render(0); window.__ready = true;
+</script>

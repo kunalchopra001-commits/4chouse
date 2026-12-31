@@ -204,3 +204,10 @@ Check the plan against all six, and again before delivery.
 - Make two brand stills first (storefront and product with the logo), then pass them as image references for every other shot: the logo stayed identical across 8 stills and 7 Seedance mini clips.
 - The code animatic stayed red on the gate without punches (Kunal's no-shake rule); the real clips' own motion (pours, a hand placing food, a cyclist) passed it at 12.3%. A red animatic is fine as a planning preview if the note says so.
 - Pick each clip's in-point from a contact sheet: actions such as a hand placing a plate happen in the first 1.5 s, so start those clips at 0.
+
+## Lessons: 3D code film with all look terms, New Year CCTV robots (31 Dec 2026)
+- `lib/look.js` now exports `maps()`, so a job can draw its own texture sets (robot panels, brushed joints, plywood) with colour, height and roughness; the normal map comes from the height.
+- Bloom catches any white surface above 1.0 after ACES: with white robots keep `opt.bloom` near .3, exposure near .8 and the shells off-white (#d4d1cb). Make only the eyes very bright (emissive 9 for red) so they alone glow.
+- A CCTV look on top of Three.js: copy the WebGL canvas to 2D and grade per pixel (desaturate to green-grey but keep strong reds, a contrast curve, scanlines every 3rd line, seeded grain), then a vignette and the timestamp. Red text and eyes then pop against a grey picture.
+- A fixed CCTV camera with a smooth PTZ zoom (fov 60 to 26 onto the subject) plus real actions (walk, wave, a board falling with a bounce, heads snapping round) passed the film gate at 11.9% with no camera shake.
+- When a music track has no silence where the edit cuts to black, cut it in the mix with one `volume` expression; chained `afade=out` then `afade=in` leaves the rest silent.

@@ -14,7 +14,7 @@ export const FULL = Object.fromEntries(Object.keys(PLAIN).map(k => [k, 1]));
 export const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 // ---- texture sets: draw colour, height and roughness; the normal map is worked out from the height ----
-function maps(size, draw, bump = 2) {
+export function maps(size, draw, bump = 2) {
   const mk = () => { const c = document.createElement('canvas'); c.width = c.height = size; return c.getContext('2d', { willReadFrequently: true }); };
   const [col, hgt, rgh] = [mk(), mk(), mk()]; draw(col, hgt, rgh, size);
   const h = hgt.getImageData(0, 0, size, size).data, n = mk(), im = n.createImageData(size, size), at = (x, y) => h[((y + size) % size * size + (x + size) % size) * 4] / 255;
