@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;font-weight:100 900;src:url(/fonts/montserrat-latin.woff2) format('woff2')}
+@font-face{font-family:I;font-weight:100 900;src:url(/fonts/inter-latin.woff2) format('woff2')}
+*{margin:0;box-sizing:border-box}html,body{width:540px;height:960px;overflow:hidden;background:#0c0b0a;color:#f5f5f5;font-family:I}
+canvas{position:absolute;inset:0}
+#lab{position:absolute;left:18px;top:18px;right:18px;font:600 10.5px/1.45 I;letter-spacing:.04em;color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#lab b{color:#ffc94d}
+#lab.dk{color:rgba(12,11,10,.75);text-shadow:none}#lab.dk b{color:#b8741a}
+#tag{position:absolute;right:18px;bottom:18px;font:700 10px I;letter-spacing:.18em;color:rgba(255,255,255,.5)}
+#cap{position:absolute;left:30px;right:30px;top:780px;text-align:center;font:800 34px/1.15 M;color:#ffc94d;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#cap.dk{color:#0c0b0a;text-shadow:none}
+#cap.pill span{background:rgba(12,11,10,.85);padding:2px 10px;border-radius:6px}
+#cap span{display:inline-block;opacity:0;margin:0 .14em}
+#cap i{font:italic 500 30px I;color:inherit}
+</style></head><body>
+<canvas id="cv" width="540" height="960"></canvas>
+<div id="lab"></div><div id="cap"></div><div id="tag">AI-GENERATED · FICTIONAL BRAND</div>
+<script type="module">
+import { ease, overshoot, clamp, lerp } from '/kit/lib/motion.js';
+import { mountEndCard, drawNetwork } from '/kit/jobs/shared/endcard.js';
+// Reel 7 final: one continuous MAGI-2 take of the SAHAR cup, then the SAHAR lockup, then the 4C end card.
+const cv = document.getElementById('cv'), x = cv.getContext('2d'), cap = document.getElementById('cap');
+const ec = mountEndCard({ price: 'from AED 1,000 a month', foot: 'AI-generated · 4C House · Dubai' });
+const NF = 413, LOGO = 17.2, ENDT = 19.0;
+const CAPS = [[0.15, 'One cup photo.', 'pill'], [1.8, '*every* detail.', 'pill'], [3.6, '*every* pour.', 'pill'], [6.3, '*every* table.', 'pill'],
+  [8.9, '*every* morning.', 'pill'], [10.7, '*every* channel.', 'pill'], [13.4, 'no café shoot.', 'pill'], [LOGO, 'One photo. *A whole* campaign.']];
+const FR = new Map(); const frame = i => { if (!FR.has(i)) FR.set(i, new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/job/clips/take/${String(i).padStart(3, '0')}.jpg`; })); return FR.get(i); };
+let last = -1;
+function setCap(i) { const [, c, dk] = CAPS[i]; cap.className = dk === 'pill' ? 'pill' : dk ? 'dk' : '';
+  cap.innerHTML = c.split(/(\*[^*]+\*)/).filter(Boolean).flatMap(seg => seg.startsWith('*') ? [`<span><i>${seg.slice(1, -1)}</i></span>`] : seg.trim().split(/\s+/).filter(Boolean).map(w => `<span>${w}</span>`)).join(' '); }
+async function render(t) {
+  if (t >= ENDT) { drawNetwork(x, t, 1); cap.innerHTML = ''; last = -1; ec.render(t - ENDT); return; }
+  ec.render(-1);
+  if (t < LOGO) { const im = await frame(Math.min(NF - 1, Math.floor(t * 24 + 1e-6))); if (im) x.drawImage(im, 0, 0, 540, 960); }
+  else { const k = ease.out(clamp((t - LOGO) / .5)); x.fillStyle = '#c4552b'; x.fillRect(0, 0, 540, 960);
+    x.save(); x.translate(270, 480); x.scale(lerp(.9, 1, overshoot(k, 1.4)), lerp(.9, 1, overshoot(k, 1.4))); x.translate(-270, -480); x.globalAlpha = k;
+    const C = '#f3e3c8'; x.fillStyle = C; x.strokeStyle = C; x.lineCap = 'round';
+    x.beginPath(); x.arc(270, 400, 34, Math.PI, 0); x.fill(); x.lineWidth = 5;
+    for (let j = 0; j < 7; j++) { const a = Math.PI + (j + .5) * Math.PI / 7; x.beginPath(); x.moveTo(270 + Math.cos(a) * 46, 400 + Math.sin(a) * 46); x.lineTo(270 + Math.cos(a) * 64, 400 + Math.sin(a) * 64); x.stroke(); }
+    x.beginPath(); x.moveTo(222, 410); x.lineTo(318, 410); x.stroke();
+    x.beginPath(); x.moveTo(232, 420); x.lineTo(240, 462); x.lineTo(300, 462); x.lineTo(308, 420); x.stroke();
+    x.beginPath(); x.arc(312, 436, 12, -Math.PI / 2, Math.PI / 2); x.stroke();
+    x.textAlign = 'center'; x.font = '800 64px M'; x.fillText('SAHAR', 270, 560); x.font = '600 15px I'; x.fillText('C O F F E E   ·   D U B A I', 270, 594); x.restore(); }
+  let i = 0; for (let j = 0; j < CAPS.length; j++) if (t >= CAPS[j][0]) i = j;
+  if (i !== last) { setCap(i); last = i; }
+  const lt = t - CAPS[i][0];
+  cap.querySelectorAll('span').forEach((e, n) => { const k = clamp((lt - .05 - n * .08) / .25); e.style.opacity = k > 0 ? 1 : 0; e.style.transform = `translateY(${10 * (1 - ease.out(k))}px) scale(${lerp(.82, 1, overshoot(k, 1.7))})`; });
+}
+document.fonts.load('800 34px M').then(() => document.fonts.load('italic 500 30px I')).then(() => document.fonts.ready).then(async () => { await render(0); window.render = render; window.__ready = true; window.__dur = ENDT + 6; });
+</script></body></html>
