@@ -1,0 +1,157 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;font-weight:100 900;src:url(/fonts/montserrat-latin.woff2) format('woff2')}
+@font-face{font-family:I;font-weight:100 900;src:url(/fonts/inter-latin.woff2) format('woff2')}
+*{margin:0;box-sizing:border-box}html,body{width:540px;height:960px;overflow:hidden;background:#0c0b0a;color:#f5f5f5;font-family:I}
+canvas{position:absolute;inset:0}
+#lab{position:absolute;left:18px;top:18px;right:18px;font:600 10.5px/1.45 I;letter-spacing:.04em;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#lab b{color:#ffc94d}
+#tag{position:absolute;right:18px;bottom:18px;font:700 10px I;letter-spacing:.18em;color:rgba(255,255,255,.55);text-shadow:0 1px 2px #000}
+</style></head><body>
+<canvas id="cv" width="540" height="960"></canvas>
+<div id="lab"></div><div id="tag">ANIMATIC · CODE-DRAWN STAND-INS</div>
+<script type="module">
+// Reel 3: concept film for a fictional oud house, NAYRA. Dawn dunes -> DIFC at dusk -> night courtyard, a receipt of ??? prices, then the question.
+import { ease, overshoot, prog, clamp, lerp, whip } from '/kit/lib/motion.js';
+import { mountEndCard, drawNetwork } from '/kit/jobs/shared/endcard.js';
+const cv = document.getElementById('cv'), X = cv.getContext('2d');
+const off = document.createElement('canvas'); off.width = 540; off.height = 960; const O = off.getContext('2d');
+const lab = document.getElementById('lab');
+const ec = mountEndCard({ price: 'from AED 1,000 a month' });
+const YE = '#ffc94d', CY = '#00d9ff', AMBER = '#b8641e', GOLD = '#d9b45a';
+const SC = [ // [start, label]
+  [0.0, 'AI still: NAYRA bottle on a dune at dawn, wind lifting the sand'],
+  [3.0, 'AI clip (close-up): a hand lifts the gold cap'],
+  [4.6, 'MAGI take: a woman in an abaya walks the dune crest, seen from behind'],
+  [9.0, 'MAGI take: the dunes become the DIFC skyline at dusk'],
+  [13.0, 'AI clip (close-up): one thin wisp from a smouldering oud chip'],
+  [14.8, 'MAGI take: night courtyard, she sets the bottle on a marble ledge'],
+  [20.0, 'The question'],
+  [23.0, 'The answer'],
+];
+const RECEIPT = [[3.2, 'Desert location permit'], [4.9, 'Model + styling'], [6.7, 'Drone crew'], [10.2, 'DIFC film permit'], [13.2, 'Two shoot days'], [16.2, 'Lighting, grip, edit']];
+const TOTAL = 18.4, Q = 20.0, ANS = 23.0, ENDT = 25.6;
+
+// seeded noise for sand grains
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const GR = Array.from({ length: 90 }, () => [rnd(), rnd(), rnd()]);
+
+function bottle(x, cx, by, h, capUp = 0) {
+  const w = h * .62; x.save();
+  x.fillStyle = 'rgba(40,20,5,.28)'; x.beginPath(); x.ellipse(cx + 6, by + 2, w * .62, w * .1, 0, 0, 7); x.fill();
+  let g = x.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0); g.addColorStop(0, '#6b3510'); g.addColorStop(.4, '#d98a3a'); g.addColorStop(1, '#5a2c0c');
+  x.fillStyle = g; x.beginPath(); x.roundRect(cx - w / 2, by - h * .78, w, h * .78, w * .16); x.fill();
+  x.fillStyle = 'rgba(255,240,210,.85)'; x.fillRect(cx - w * .34, by - h * .5, w * .68, h * .2);
+  x.fillStyle = '#3a1d08'; x.textAlign = 'center'; x.font = `800 ${h * .1}px M`; x.fillText('NAYRA', cx, by - h * .36);
+  x.fillStyle = '#e8d6b0'; x.fillRect(cx - w * .12, by - h * .86, w * .24, h * .08);
+  g = x.createLinearGradient(cx - w * .26, 0, cx + w * .26, 0); g.addColorStop(0, '#8a6a22'); g.addColorStop(.45, '#f4dc8a'); g.addColorStop(1, '#7a5a1c');
+  x.fillStyle = g; x.beginPath(); x.roundRect(cx - w * .26, by - h - capUp, w * .52, h * .16, 4); x.fill();
+  x.restore();
+}
+function dune(x, k, t) { return 600 + Math.sin(x * .006 + k) * 50 + Math.sin(x * .017 + k * 2) * 18; }
+function skyline(x) { const i = Math.floor((x + 2000) / 46), h = [180, 260, 140, 320, 220, 400, 160, 280, 360, 200][i % 10]; return 600 - h; }
+function sky(x, a, b, c) { const g = x.createLinearGradient(0, -600, 0, 700); g.addColorStop(0, a); g.addColorStop(.6, b); g.addColorStop(1, c); x.fillStyle = g; x.fillRect(-1600, -1600, 3740, 4160); }
+function woman(x, cx, by, s, t) { // seen from behind, abaya with follow-through on the hem
+  x.save(); x.translate(cx, by); x.scale(s, s); x.fillStyle = '#16110e';
+  const sw = Math.sin(t * 6) * 8, lag = Math.sin(t * 6 - .9) * 14;
+  x.beginPath(); x.moveTo(-18, -150); x.quadraticCurveTo(-30, -60, -44 + lag * .4, 0); x.quadraticCurveTo(0, 8 + sw * .3, 44 + lag, -4); x.quadraticCurveTo(30, -60, 18, -150); x.closePath(); x.fill();
+  x.beginPath(); x.ellipse(0, -168, 17, 22, 0, 0, 7); x.fill();
+  x.beginPath(); x.moveTo(-15, -160); x.quadraticCurveTo(-40 - lag, -120, -60 - lag * 1.6, -96); x.lineTo(-14, -130); x.fill(); // shayla trailing in the wind
+  x.restore();
+}
+function world(t) {
+  let s = 1, px = 0, py = 0, si = 0;
+  if (t < 3.0) { s = lerp(1, 1.12, ease.smooth(t / 3)); si = 0; }
+  else if (t < 4.6) { s = 1; si = 1; }
+  else if (t < 9.0) { px = -lerp(0, 520, ease.smooth(prog(t, 4.6, 4.4))); si = 2; }
+  else if (t < 13.0) { const k = ease.smooth(prog(t, 9, 4)); py = lerp(0, 160, k); s = lerp(1, .85, k); px = -520 - 140 * k; si = 3; }
+  else if (t < 14.8) { si = 4; }
+  else if (t < 20.0) { s = lerp(1, 1.35, ease.smooth(prog(t, 16.6, 3.4))); si = 5; }
+  else if (t < ANS) { si = 6; } else si = 7;
+  return { s, px, py, si };
+}
+function scene(x, t) {
+  const c = world(t), si = c.si;
+  x.save(); x.fillStyle = '#000'; x.fillRect(0, 0, 540, 960);
+  if (si <= 3 && si !== 1) {
+    x.translate(270, 480); x.scale(c.s, c.s); x.translate(-270 + c.px, -480 + c.py);
+    const m = si === 3 ? ease.smooth(prog(t, 9, 4)) : 0;
+    const top = m ? lerpC('#3b4a6b', '#141a33', m) : '#3b4a6b', mid = m ? lerpC('#e9a46a', '#d9734a', m) : '#e9a46a', bot = m ? lerpC('#f6dcb0', '#f0a070', m) : '#f6dcb0';
+    sky(x, top, mid, bot);
+    x.fillStyle = `rgba(255,236,200,${.9 - m * .4})`; x.beginPath(); x.arc(560, 520 - m * 60, 46, 0, 7); x.fill();
+    x.fillStyle = 'rgba(255,230,200,.18)'; x.fillRect(-1600, 470, 3740, 120); // dawn haze
+    [[.35, '#d9a16a', 1.2], [.6, '#c98446', 2.4], [1, '#b06a38', 0]].forEach(([par, col, k], L) => {
+      x.save(); x.translate(-c.px * (1 - par), 0);
+      x.fillStyle = L === 2 ? lerpC(col, '#2a2030', m) : lerpC(col, '#3b2c3a', m * .9); x.beginPath(); x.moveTo(-1200, 1600);
+      for (let xx = -1200; xx <= 1800; xx += 8) { const d = dune(xx, k, t) + L * 70 - 60, sk = skyline(xx) + L * 90; x.lineTo(xx, lerp(d, L === 0 ? sk : d + m * 40, L === 0 ? m : 0)); }
+      x.lineTo(1800, 1600); x.fill(); x.restore();
+    });
+    if (m > .55) { x.fillStyle = `rgba(255,210,140,${(m - .55) * 2})`; for (let xx = -900; xx < 1500; xx += 46) { const sk = skyline(xx); for (let yy = sk + 14; yy < 560; yy += 18) if ((xx * 7 + yy * 3) % 5 < 2) x.fillRect(xx - c.px * .65 + 10, yy, 5, 6); } }
+    if (si === 0) {
+      bottle(x, 270, 700, 220);
+      x.fillStyle = 'rgba(250,225,180,.7)'; GR.forEach(([a, b, d]) => { const gust = 1 + 5 * Math.max(0, 1 - Math.abs(t - 1.3) / .6), gx = ((a * 700 + t * (120 + d * 200) * gust) % 700) - 80, gy = 690 - b * 60 - Math.sin(gx * .03 + t) * 6; x.fillRect(gx, gy, 2 + gust * 3, 1.5); });
+    }
+    if (si === 2 || si === 3) { const wk = prog(t, 4.6, 8.4); woman(x, 300 + wk * 660, dune(300 + wk * 660, 2.4, t) + 70 - 60 + 4, 1.1 - wk * .25, t); }
+  } else if (si === 1) { // close-up: hand lifts cap
+    const g = x.createRadialGradient(270, 400, 20, 270, 480, 600); g.addColorStop(0, '#5a3418'); g.addColorStop(1, '#140b06'); x.fillStyle = g; x.fillRect(0, 0, 540, 960);
+    for (let k = 0; k < 9; k++) { x.fillStyle = `rgba(255,190,110,${.08 + (k % 3) * .04})`; x.beginPath(); x.arc(60 + k * 55, 180 + (k * 97) % 300, 30 + (k % 4) * 12, 0, 7); x.fill(); }
+    const up = ease.out(prog(t, 3.5, .8)) * 120; bottle(x, 270, 1150, 900, up);
+    x.fillStyle = '#7a4a30'; x.beginPath(); x.roundRect(310, 260 - up, 200, 70, 30); x.fill(); x.beginPath(); x.roundRect(300, 300 - up, 60, 110, 26); x.fill();
+  } else if (si === 4) { // close-up: oud chip, one thin wisp
+    x.fillStyle = '#0d0a08'; x.fillRect(0, 0, 540, 960);
+    x.fillStyle = '#2a1a10'; x.beginPath(); x.ellipse(270, 690, 170, 40, 0, 0, 7); x.fill();
+    x.fillStyle = '#5a3a20'; x.beginPath(); x.moveTo(200, 660); x.lineTo(330, 640); x.lineTo(350, 670); x.lineTo(220, 690); x.fill();
+    x.fillStyle = 'rgba(255,120,40,.7)'; x.beginPath(); x.arc(300, 655, 8 + Math.sin(t * 9) * 2, 0, 7); x.fill();
+    x.strokeStyle = 'rgba(235,230,225,.35)'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath();
+    for (let j = 0; j <= 40; j++) { const u = j / 40, yy = 640 - u * 420, xx = 300 + Math.sin(u * 6 + t * 2.4) * 30 * u + u * 20; j ? x.lineTo(xx, yy) : x.moveTo(xx, yy); } x.stroke();
+  } else if (si === 5) { // night courtyard
+    x.translate(270, 520); x.scale(c.s, c.s); x.translate(-270, -520);
+    sky(x, '#0b0d1c', '#1a1d36', '#2a2440');
+    x.save(); x.translate(-(t - 14.8) * 6, 0);
+    for (let k = 0; k < 12; k++) { const bx = -40 + k * 56, h = 200 + (k * 83) % 260; x.fillStyle = '#151827'; x.fillRect(bx, 470 - h, 48, h + 200); x.fillStyle = 'rgba(255,210,140,.75)'; for (let yy = 480 - h; yy < 460; yy += 16) for (let xx = 0; xx < 40; xx += 12) if ((k * 5 + yy + xx) % 7 < 3) x.fillRect(bx + 4 + xx, yy, 5, 6); }
+    x.restore();
+    x.fillStyle = '#3a3230'; x.fillRect(-300, 470, 1140, 700);
+    x.strokeStyle = 'rgba(0,0,0,.25)'; for (let k = -10; k < 20; k++) { x.beginPath(); x.moveTo(k * 70, 470); x.lineTo(k * 140 - 700, 1200); x.stroke(); }
+    [90, 450].forEach(lx => { const g = x.createRadialGradient(lx, 240, 4, lx, 240, 120); g.addColorStop(0, 'rgba(255,200,120,.9)'); g.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = g; x.fillRect(lx - 130, 110, 260, 260); });
+    let g = x.createLinearGradient(0, 600, 0, 680); g.addColorStop(0, '#efe9e0'); g.addColorStop(1, '#bdb5aa'); x.fillStyle = g; x.fillRect(60, 600, 420, 70);
+    x.fillStyle = '#8e857a'; x.fillRect(60, 670, 420, 160);
+    const d = ease.out(prog(t, 15.4, 1.2)), byy = lerp(380, 600, d);
+    bottle(x, 270, byy, 170);
+    if (t < 17.2) { x.fillStyle = '#16110e'; x.beginPath(); x.roundRect(300, byy - 150, 240, 60, 26); x.fill(); x.fillStyle = '#7a4a30'; x.beginPath(); x.roundRect(250, byy - 160, 70, 50, 20); x.fill(); }
+    x.fillStyle = 'rgba(255,200,120,.12)'; x.beginPath(); x.ellipse(270, 604, 120, 14, 0, 0, 7); x.fill();
+  } else if (si === 6) { // the question
+    x.fillStyle = '#0c0b0a'; x.fillRect(0, 0, 540, 960);
+    const L = [['How much', 340], ['would this', 410], ['shoot cost?', 480]];
+    L.forEach(([w, y], i) => { const k = clamp((t - Q - .45 - i * .2) / .25); if (k <= 0) return; x.save(); x.translate(270, y); const sc = lerp(.7, 1, overshoot(k, 1.8)); x.scale(sc, sc); x.globalAlpha = Math.min(1, k * 2); x.fillStyle = i === 2 ? YE : '#f5f2ec'; x.font = '800 58px M'; x.textAlign = 'center'; x.fillText(w, 0, 0); x.restore(); });
+    const k = clamp((t - Q - 1.4) / .3); if (k > 0) { x.globalAlpha = k; x.fillStyle = 'rgba(245,242,236,.55)'; x.font = '600 18px I'; x.textAlign = 'center'; x.fillText('Drop your guess in the comments 👇', 270, 560); x.globalAlpha = 1; }
+  } else { // the answer
+    x.fillStyle = '#0c0b0a'; x.fillRect(0, 0, 540, 960);
+    const a = clamp((t - ANS - .1) / .25), b = clamp((t - ANS - 1.0) / .3);
+    if (a > 0) { x.save(); x.translate(270, 400); const sc = lerp(.8, 1, overshoot(a, 1.6)); x.scale(sc, sc); x.globalAlpha = a; x.fillStyle = '#f5f2ec'; x.font = '800 46px M'; x.textAlign = 'center'; x.fillText("We didn't", 0, 0); x.fillText('shoot it.', 0, 56); x.restore(); }
+    if (b > 0) { x.globalAlpha = b; x.fillStyle = CY; x.shadowColor = CY; x.shadowBlur = 18; x.font = '700 26px M'; x.textAlign = 'center'; x.fillText('AI content, without the slop.', 270, 540); x.shadowBlur = 0; x.globalAlpha = 1; }
+  }
+  x.restore();
+  if (t >= 3.2 && t < Q) receipt(x, t);
+  return si;
+}
+function lerpC(a, b, k) { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k))).join(',')})`; }
+function receipt(x, t) { // the shoot's bill, every price unknown
+  const n = RECEIPT.filter(r => t >= r[0]).length, tot = t >= TOTAL, rows = n + (tot ? 1 : 0), h = 34 + rows * 24;
+  const y0 = 900 - h; x.save(); x.fillStyle = 'rgba(12,11,10,.78)'; x.beginPath(); x.roundRect(24, y0, 330, h, 10); x.fill();
+  x.font = '700 11px I'; x.fillStyle = 'rgba(245,242,236,.55)'; x.textAlign = 'left'; x.fillText('THIS SHOOT, IF WE HAD SHOT IT', 40, y0 + 22);
+  RECEIPT.slice(0, n).forEach(([t0, s], i) => { const k = clamp((t - t0) / .2), y = y0 + 46 + i * 24; x.globalAlpha = k; x.font = "600 13.5px I"; x.fillStyle = "#f5f2ec"; x.textAlign = "left"; x.fillText(s, 40 + (1 - ease.out(k)) * 30, y); x.textAlign = 'right'; x.fillStyle = YE; x.fillText('AED ???', 340, y); });
+  if (tot) { const k = clamp((t - TOTAL) / .25), y = y0 + 46 + n * 24; x.globalAlpha = k; x.strokeStyle = 'rgba(245,242,236,.3)'; x.beginPath(); x.moveTo(40, y - 18); x.lineTo(340, y - 18); x.stroke(); x.font = '800 16px M'; x.fillStyle = '#f5f2ec'; x.textAlign = 'left'; x.fillText('TOTAL', 40, y); x.textAlign = 'right'; x.fillStyle = YE; x.fillText('AED ?????', 340, y); }
+  x.restore();
+}
+const BEATS = [.9, 1.8, 3.55, ...RECEIPT.map(r => r[0]), 9.4, 11.2, 13.4, 16.5, TOTAL];
+const bump = (t, b) => { const d = t - b; return d < 0 || d > .45 ? 0 : (d < .08 ? d / .08 : 1 - ease.smooth((d - .08) / .37)); };
+function punch(x, t) { const k = Math.max(0, ...BEATS.map(b => bump(t, b))); const s = 1 + .08 * k; x.translate(270, 480); x.scale(s, s); x.rotate(.012 * k * Math.sin(t * 40)); x.translate(-270, -480); }
+let lastSi = -1;
+function render(t) {
+  if (t >= ENDT) { drawNetwork(X, t, 1); lab.innerHTML = ''; lastSi = -1; ec.render(t - ENDT); return; }
+  ec.render(-1); let si;
+  if (t > Q - .25 && t < Q + .25) { X.fillStyle = '#000'; X.fillRect(0, 0, 540, 960); for (let k = 0; k < 14; k++) { const tt = t + (k / 13 - .5) / 12; O.save(); O.translate(-700 * whip(tt, Q - .25, .5) + (tt >= Q ? 700 : 0), 0); si = scene(O, tt); O.restore(); X.globalAlpha = 1 / (k + 1); X.drawImage(off, 0, 0); } X.globalAlpha = 1; }
+  else { X.save(); if (t < Q) punch(X, t); si = scene(X, t); X.restore(); }
+  if (si !== lastSi) { lab.innerHTML = `<b>SCENE ${String(si + 1).padStart(2, '0')}</b> · ${SC[si][1]}`; lastSi = si; }
+}
+document.fonts.load('800 34px M').then(() => document.fonts.load('600 15px I')).then(() => document.fonts.ready).then(() => { render(0); window.render = render; window.__ready = true; });
+</script></body></html>
