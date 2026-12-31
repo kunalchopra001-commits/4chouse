@@ -46,7 +46,7 @@ function cafeFront(x, t, open) {
   x.save(); x.translate(110, 380); x.scale(1 - open * .75, 1); x.fillStyle = '#2f5a56'; x.fillRect(0, 0, 120, 300); x.restore(); // door swings
 }
 // source start (s) inside each 5 s clip; shot 8 is the still with a slow pull-back and a warm golden grade
-const SRC = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
+const SRC = [2.0, 1.2, 1.0, 1.0, 0.0, 0.1, 1.0];
 const FR = new Map();
 const load = src => { if (!FR.has(src)) FR.set(src, new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; })); return FR.get(src); };
 let CUR = null;
