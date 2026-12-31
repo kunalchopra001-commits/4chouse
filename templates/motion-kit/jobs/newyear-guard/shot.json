@@ -1,0 +1,34 @@
+{
+ "job": "new-year-2027-guard-phone",
+ "idea": "Phone video of a security guard's laptop at night. The laptop plays the CAM 04 warehouse feed (the code film v2, rendered landscape with ?land=1): a robot wakes, waves, makes a heart, returns with a HAPPY NEW YEAR board, drops it, eyes go red, every head turns to the camera, NO SIGNAL. No music: three guards' panicked voices call everyone over, one nervous laugh. Cut to the 4C end card.",
+ "fps": 24,
+ "duration": 34.5,
+ "size": [540, 960],
+ "motion": {
+  "easing": "use: every phone move eases in and out (smoothstep between framing keys); slow drift from layered low sine waves, no shake, no jerks (Kunal's preference)",
+  "overshoot": "skip: a hand-held phone settling gently reads more real than a bounce",
+  "follow_through": "use: the phone keeps drifting slightly after each push in instead of locking dead still",
+  "parallax": "use: the lamp glare on the screen slides against the camera drift, so the glass reads as a separate layer",
+  "whip_pan": "skip: smooth moves only; one straight cut to the end card",
+  "motion_blur": "skip: moves are slow enough that blur is not needed"
+ },
+ "look": {
+  "textures": "use: the generated desk still carries the textures (brushed aluminium, paper cup, logbook, keys)",
+  "roughness_map": "skip: flat photo plate, no 3D surfaces to shade",
+  "normal_map": "skip: flat photo plate",
+  "ambient_occlusion": "skip: baked into the still",
+  "key_light": "use: the laptop screen is the moving key: its average colour lights the keyboard and desk, red when the eyes turn red, dim at NO SIGNAL",
+  "subsurface": "skip: no skin or wax",
+  "emission_bloom": "use: the screen picture is lifted and cooled like an emissive display",
+  "planar_reflection": "use: soft lamp reflection (glare) on the laptop glass",
+  "volumetric_light": "skip: small office, no haze",
+  "depth_of_field": "use: phone autofocus hunt at the start and a small focus breath on each push in",
+  "filmic_tone": "use: phone auto exposure lifts gain and noise when the screen goes black; light sensor grain throughout; subtle moire bands on the screen"
+ },
+ "camera": {
+  "type": "2d",
+  "note": "hand-held phone looking down at the laptop; framing keys push in for the heart and the board, ease back when the guard calls everyone and when the heads turn"
+ },
+ "sound": "ElevenLabs eleven_v4 voices (Chris, Charlie, Callum), phone-mic EQ, short room echo, brown-noise room tone, New Year music only under the end card; two-pass loudnorm to -14 LUFS",
+ "labels": "AI-generated desk still and AI voices; staged scene, label on screen"
+}

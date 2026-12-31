@@ -6,7 +6,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'); const { execFileSync } = require('child_process');
 const { check } = require('./check.js');
 const [jobA, page, out, fpsA] = process.argv.slice(2); const JOB = path.resolve(jobA), KIT = __dirname;
-const S = JSON.parse(fs.readFileSync(path.join(JOB, 'shot.json'))); const fps = +(fpsA || S.fps), [W, H] = S.size || [540, 960];
+const S = JSON.parse(fs.readFileSync(path.join(JOB, 'shot.json'))); const fps = +(fpsA || S.fps), [W, H] = process.env.SIZE ? process.env.SIZE.split('x').map(Number) : (S.size || [540, 960]);
 const THREE = path.resolve(path.dirname(require.resolve('three')), '..');
 const ROOTS = { kit: KIT, job: JOB, three: THREE, fonts: path.resolve(KIT, '../../assets/fonts') };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };

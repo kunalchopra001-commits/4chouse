@@ -13,7 +13,9 @@ import { ease, overshoot, prog, clamp, lerp } from '/kit/lib/motion.js';
 import { mountEndCard, drawNetwork } from '/kit/jobs/shared/endcard.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 await document.fonts.load('40px Creep'); await document.fonts.load('800 30px M'); await document.fonts.load('600 14px I');
-const W = 540, H = 960, ctx = o.getContext('2d', { willReadFrequently: true });
+const LAND = new URLSearchParams(location.search).has('land'), W = LAND ? 960 : 540, H = LAND ? 600 : 960, FOVK = LAND ? .62 : 1;
+if (LAND) { document.body.style.width = W + 'px'; document.body.style.height = H + 'px'; o.width = W; o.height = H; }
+const ctx = o.getContext('2d', { willReadFrequently: true });
 const st = createStage(W, H, { ground: '#07080a', exposure: .82 }), { THREE, scene, camera, surface } = st;
 st.opt.night = 1; st.opt.keyPower = 48; st.opt.glowPower = 2.2; st.opt.bloom = .32; st.opt.aperture = .0022;
 const ec = mountEndCard({ price: 'Happy New Year · 2027', line: 'See you in 2027.', sub: 'From all of us at 4C House.', foot: 'Code-built film · 4C House · Dubai' });
@@ -171,7 +173,7 @@ function cctv(t) {
   if (DBG) { const p = hero.root.position, y = hero.root.rotation.y; camera.position.set(p.x + Math.sin(y) * 3.3, 1.5, p.z + Math.cos(y) * 3.3); camera.fov = 38; camera.updateProjectionMatrix(); camera.lookAt(p.x, 1.25, p.z); return 2.1; }
   const z1 = ease.smooth(prog(t, T.wave - .4, 1.4)) * (1 - ease.smooth(prog(t, T.leave, 1.2))), z2 = ease.smooth(prog(t, T.hold - .2, 1.3)) * (1 - ease.smooth(prog(t, T.red + .8, 1.0)));
   const z = Math.max(z1, z2), hk = ease.smooth(prog(t, T.heart - .3, .9)) * (1 - ease.smooth(prog(t, T.leave - .5, .7))), tgt = vl(LOOKW, V(hero.root.position.x, lerp(1.25, 1.22, hk), hero.root.position.z), z * .9);
-  camera.position.copy(CAM); camera.fov = lerp(60, lerp(26, 16, hk), z); camera.updateProjectionMatrix(); camera.lookAt(tgt);
+  camera.position.copy(CAM); camera.fov = lerp(60, lerp(26, 16, hk), z) * FOVK; camera.updateProjectionMatrix(); camera.lookAt(tgt);
   return CAM.distanceTo(V(hero.root.position.x, 1.2, hero.root.position.z)) * lerp(1.0, 1, z);
 }
 // ---------- CCTV grade, drawn in 2D: desaturated green-grey picture, reds kept, scanlines, grain, timestamp ----------
@@ -182,16 +184,16 @@ function grade(t) {
     const nz = ((((i >> 2) * 1103515245 + n0) >>> 16) & 255) / 255 - .5, line = ((i >> 2) / W | 0) % 3 === 0 ? .9 : 1;
     d[i] = (lerp(r * sc, yc * .94, k) + nz * 16) * line; d[i + 1] = (lerp(g * sc, yc * 1.04, k) + nz * 16) * line; d[i + 2] = (lerp(b * sc, yc * .92, k) + nz * 16) * line; }
   ctx.putImageData(im, 0, 0);
-  const v = ctx.createRadialGradient(270, 480, 260, 270, 480, 620); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * .27, W / 2, H / 2, H * .65); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   ctx.font = '600 15px I'; ctx.fillStyle = 'rgba(235,240,235,.9)'; ctx.textAlign = 'left'; ctx.fillText('CAM 04  ·  WAREHOUSE B', 26, 46);
-  const s = Math.floor(48 + t) % 60, m = 59 - (t > 12 ? 0 : 0); ctx.textAlign = 'right'; ctx.fillText(`31-12-2026  23:${t < 12 ? 59 : 59}:${String(Math.min(59, Math.floor(30 + t))).padStart(2, '0')}`, 514, 46);
-  if (Math.floor(t * 1.5) % 2 === 0) { ctx.fillStyle = '#ff2b2b'; ctx.beginPath(); ctx.arc(32, 916, 7, 0, 7); ctx.fill(); } ctx.fillStyle = 'rgba(235,240,235,.9)'; ctx.textAlign = 'left'; ctx.fillText('REC', 46, 921);
-  ctx.textAlign = 'right'; ctx.fillText(t > T.wave - .4 && t < T.leave + 1 || t > T.hold - .2 && t < T.red + 1.6 ? 'PTZ ZOOM' : 'WIDE', 514, 921);
+  const s = Math.floor(48 + t) % 60, m = 59 - (t > 12 ? 0 : 0); ctx.textAlign = 'right'; ctx.fillText(`31-12-2026  23:${t < 12 ? 59 : 59}:${String(Math.min(59, Math.floor(30 + t))).padStart(2, '0')}`, W - 26, 46);
+  if (Math.floor(t * 1.5) % 2 === 0) { ctx.fillStyle = '#ff2b2b'; ctx.beginPath(); ctx.arc(32, H - 44, 7, 0, 7); ctx.fill(); } ctx.fillStyle = 'rgba(235,240,235,.9)'; ctx.textAlign = 'left'; ctx.fillText('REC', 46, H - 39);
+  ctx.textAlign = 'right'; ctx.fillText(t > T.wave - .4 && t < T.leave + 1 || t > T.hold - .2 && t < T.red + 1.6 ? 'PTZ ZOOM' : 'WIDE', W - 26, H - 39);
   ctx.fillStyle = 'rgba(235,240,235,.75)'; ctx.font = '600 11px I'; ctx.textAlign = 'left'; ctx.fillText('CODE-BUILT FILM · 4C HOUSE', 26, 66);
 }
 window.render = async t => {
   if (t >= T.end) { drawNetwork(ctx, t, 1); ec.render(t - T.end); return; } ec.render(-1);
-  if (t >= T.black) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); if (t >= T.nosig) { ctx.font = '700 18px I'; ctx.fillStyle = `rgba(235,240,235,${Math.floor(t * 2) % 2 ? .85 : .55})`; ctx.textAlign = 'center'; ctx.fillText('NO SIGNAL', 270, 486); ctx.font = '600 12px I'; ctx.fillText('CAM 04', 270, 508); } return; }
+  if (t >= T.black) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); if (t >= T.nosig) { ctx.font = '700 18px I'; ctx.fillStyle = `rgba(235,240,235,${Math.floor(t * 2) % 2 ? .85 : .55})`; ctx.textAlign = 'center'; ctx.fillText('NO SIGNAL', W / 2, H / 2 + 6); ctx.font = '600 12px I'; ctx.fillText('CAM 04', W / 2, H / 2 + 28); } return; }
   pose(t); const focus = cctv(t); st.draw({ focus, time: t }); ctx.drawImage(st.canvas, 0, 0, W, H); if (!DBG) grade(t);
 };
 await window.render(0); window.__ready = true;
