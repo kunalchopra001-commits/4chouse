@@ -43,6 +43,12 @@ from PIL import Image, ImageDraw, ImageFont
 _li = Image.new('RGBA', (OW, 40), (0, 0, 0, 0)); _d = ImageDraw.Draw(_li)
 _d.text((OW / 2, 20), LABEL, font=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf', 12), fill=(235, 235, 235, 150), anchor='mm')
 LAB = np.asarray(_li).astype(np.float32) / 255
+_fs = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Bold.otf', 26)
+SUBS = []
+for a, b, txt in _E.get('subs', []):
+    si = Image.new('RGBA', (OW, 90), (0, 0, 0, 0)); sd = ImageDraw.Draw(si)
+    sd.text((OW / 2, 45), txt, font=_fs, fill=(255, 214, 0, 255), anchor='mm', stroke_width=3, stroke_fill=(0, 0, 0, 255))
+    SUBS.append((a, b, np.asarray(si).astype(np.float32) / 255))
 rng = np.random.default_rng(7); last = None
 for n in range(N):
     t = n / FPS + float(__import__("os").environ.get("T0", 0))
@@ -89,6 +95,10 @@ for n in range(N):
     nz = rng.normal(0, .012 * gain, (OH // 2, OW // 2)).astype(np.float32)
     f = f + cv2.resize(nz, (OW, OH))[..., None]
     f = np.clip(f, 0, 1); f[OH - 52:OH - 12] = f[OH - 52:OH - 12] * (1 - LAB[..., 3:]) + LAB[..., :3] * LAB[..., 3:]
+    for a, b, si in SUBS:
+        if a <= t < b:
+            op = min(1, (t - a) / .08, (b - t) / .08); al_ = si[..., 3:] * op; y0 = OH - 200
+            f[y0:y0 + 90] = f[y0:y0 + 90] * (1 - al_) + si[..., :3] * al_
     out = (f * 255 + .5).astype(np.uint8)
     wr.stdin.write(out.tobytes())
     if n % 120 == 0: print(n, flush=True)
