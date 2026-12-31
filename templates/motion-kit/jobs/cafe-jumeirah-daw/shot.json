@@ -1,0 +1,35 @@
+{
+  "job": "concept-film-jumeirah-cafe-daw",
+  "idea": "Reel 4 of 10. Concept film for a fictional Jumeirah cafe, DAW Cafe: one morning from first light to the busy street, shown as a month of content. Eight shots with smooth cuts, each tagged as REEL, POST, STORY or CAROUSEL while a counter runs to 30: the door opens at sunrise on a palm-lined street, beans ground, espresso pours, milk cascades into an iced Spanish latte, a hand plates a croissant, breakfast served on the shaded terrace, a cyclist passes on the beach road, pull back to the whole cafe. Ends on 'One brief. A month of content.' and the 4C end card. People shown as hands or from behind only.",
+  "fps": 24,
+  "duration": 30.0,
+  "size": [
+    540,
+    960
+  ],
+  "motion": {
+    "easing": "use: smooth ease on every camera drift and on the counter; no punches or shake (Kunal's preference)",
+    "overshoot": "use: only the small format tags pop in slightly big and settle; the camera never overshoots",
+    "follow_through": "use: the milk keeps swirling in the ice after the pour stops; palm fronds keep swaying after the cyclist passes",
+    "parallax": "use: on the street and terrace shots the palms move slower than the foreground",
+    "whip_pan": "skip: Kunal prefers smooth cuts; scenes join with straight cuts or short crossfades",
+    "motion_blur": "skip: no whips, so no blur needed"
+  },
+  "look": {
+    "textures": "skip: flat 2D stand-in; paper grain and stone come from the AI stills",
+    "roughness_map": "skip: flat 2D style",
+    "normal_map": "skip: flat 2D style",
+    "ambient_occlusion": "use: soft contact shadow under the cup in every scene so it never floats",
+    "key_light": "use: low sunrise from the left on the street, window light inside, dappled palm shade on the terrace, warm golden light on the closing exterior",
+    "subsurface": "skip: flat 2D style",
+    "emission_bloom": "use: only the counter number and the end card tile glow",
+    "planar_reflection": "use: the bottle mirrors in the wet black stone",
+    "volumetric_light": "use: a light shaft of morning sun through the cafe window only; no fake steam or dust (our slop rule)",
+    "depth_of_field": "skip: flat 2D style; the macro stills are prompted with shallow focus",
+    "filmic_tone": "skip: flat 2D animatic; the grade is decided on the AI stills"
+  },
+  "camera": {
+    "type": "2d",
+    "note": "one gentle move per shot (drift, glide, slow push, pull back), alternating sizes; straight cuts; never three pushes in a row"
+  }
+}
