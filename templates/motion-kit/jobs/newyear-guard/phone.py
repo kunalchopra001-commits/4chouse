@@ -30,13 +30,18 @@ def cam(t):
         if t <= bb[0]:
             p = ss(a[0], bb[0], t); return [a[j] + (bb[j] - a[j]) * p for j in (1, 2, 3)]
     return list(K[-1][1:])
+import os
+_E = json.load(open(os.environ['CAMK'])) if os.environ.get('CAMK') else {}
+if 'K' in _E: K = [tuple(k) for k in _E['K']]
+FOC = _E.get('focus', [10.0, 20.3]); BLK = _E.get('black', 28.3)
+LABEL = _E.get('label', 'Staged scene · AI voices · code-built CCTV film · 4C House')
 def S(t, f, ph): return math.sin(2 * math.pi * f * t + ph)
 rd = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{D}/screen.mp4', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
 wr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-',
                        '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE)
 from PIL import Image, ImageDraw, ImageFont
 _li = Image.new('RGBA', (OW, 40), (0, 0, 0, 0)); _d = ImageDraw.Draw(_li)
-_d.text((OW / 2, 20), 'Staged scene · AI voices · code-built CCTV film · 4C House', font=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf', 12), fill=(235, 235, 235, 150), anchor='mm')
+_d.text((OW / 2, 20), LABEL, font=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf', 12), fill=(235, 235, 235, 150), anchor='mm')
 LAB = np.asarray(_li).astype(np.float32) / 255
 rng = np.random.default_rng(7); last = None
 for n in range(N):
@@ -75,10 +80,10 @@ for n in range(N):
     sw = 1 - (1 - sw) * (1 - .07 * glare[..., None])
     f = base * (1 - al) + sw * al
     # auto exposure: when the screen goes dark the phone lifts gain (and noise)
-    gain = 1 + .2 * ss(28.3, 29.6, t)
+    gain = 1 + .2 * ss(BLK, BLK + 1.3, t)
     f *= gain
     # focus: hunt at the start, small breath on each push in
-    sig = 2.6 * (1 - ss(0, .7, t)) + .9 * math.exp(-((t - .95) / .12) ** 2) + .7 * math.exp(-((t - 10.0) / .25) ** 2) + .6 * math.exp(-((t - 20.3) / .25) ** 2)
+    sig = 2.6 * (1 - ss(0, .7, t)) + .9 * math.exp(-((t - .95) / .12) ** 2) + sum(.65 * math.exp(-((t - tf) / .25) ** 2) for tf in FOC)
     if sig > .15: f = cv2.GaussianBlur(f, (0, 0), sig)
     else: f = np.clip(f + (f - cv2.GaussianBlur(f, (0, 0), 1.2)) * .35, 0, 1)
     nz = rng.normal(0, .012 * gain, (OH // 2, OW // 2)).astype(np.float32)
