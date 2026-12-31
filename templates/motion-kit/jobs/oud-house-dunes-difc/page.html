@@ -149,8 +149,8 @@ let lastSi = -1;
 function render(t) {
   if (t >= ENDT) { drawNetwork(X, t, 1); lab.innerHTML = ''; lastSi = -1; ec.render(t - ENDT); return; }
   ec.render(-1); let si;
-  if (t > Q - .25 && t < Q + .25) { X.fillStyle = '#000'; X.fillRect(0, 0, 540, 960); for (let k = 0; k < 14; k++) { const tt = t + (k / 13 - .5) / 12; O.save(); O.translate(-700 * whip(tt, Q - .25, .5) + (tt >= Q ? 700 : 0), 0); si = scene(O, tt); O.restore(); X.globalAlpha = 1 / (k + 1); X.drawImage(off, 0, 0); } X.globalAlpha = 1; }
-  else { X.save(); if (t < Q) punch(X, t); si = scene(X, t); X.restore(); }
+  if (t > Q - .3 && t < Q + .3) { si = scene(X, t); X.fillStyle = `rgba(0,0,0,${1 - Math.abs(t - Q) / .3})`; X.fillRect(0, 0, 540, 960); }
+  else si = scene(X, t);
   if (si !== lastSi) { lab.innerHTML = `<b>SCENE ${String(si + 1).padStart(2, '0')}</b> · ${SC[si][1]}`; lastSi = si; }
 }
 document.fonts.load('800 34px M').then(() => document.fonts.load('600 15px I')).then(() => document.fonts.ready).then(() => { render(0); window.render = render; window.__ready = true; });
