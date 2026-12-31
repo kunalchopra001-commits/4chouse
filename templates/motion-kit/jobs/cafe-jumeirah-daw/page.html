@@ -48,6 +48,8 @@ function cafeFront(x, t, open) {
 function scene(x, t) {
   const i = SH.findIndex(s => t >= s[0] && t < s[1]); const s = SH[i], lt = t - s[0], d = s[1] - s[0], u = lt / d;
   x.save(); x.fillStyle = '#000'; x.fillRect(0, 0, 540, 960);
+  const MV = { 1: [1.0, 1.22, 0], 2: [1.25, 1.0, 0], 3: [1.08, 1.08, 90], 4: [1.0, 1.2, 0], 6: [1.15, 1.15, -110] }; // [zoom from, zoom to, glide px]: smooth eases only
+  if (MV[i]) { const [a0, a1, gx] = MV[i], e = ease.smooth(u), z = lerp(a0, a1, e); x.translate(270 + gx * (e - .5), 480); x.scale(z, z); x.translate(-270, -480); }
   if (i === 0 || i === 7) { // street / exterior
     const k = i === 7 ? 1 : 0, z = i === 0 ? lerp(1.12, 1, ease.smooth(u)) : lerp(1.25, 1, ease.smooth(u));
     x.translate(270, 480); x.scale(z, z); x.translate(-270, -480);
