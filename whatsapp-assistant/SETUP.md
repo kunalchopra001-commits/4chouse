@@ -62,21 +62,24 @@ Edit the `SYSTEM_PROMPT` section in `worker.js` in the Cloudflare editor and cli
   Use the trade licence (533880), a document showing the same address, the verified domain 4chouse.com and hello@4chouse.com.
 - Once the second number is live, the website's WhatsApp buttons (currently +971 52 453 4410, eight links in `index.html`) can point to it, if Kunal wants the AI to answer website enquiries.
 
-## 6. Website form auto-reply (added 13 Dec 2026)
-When someone sends the booking form on 4chouse.com, Formspree still emails hello@ as before. The same Apps Script now also:
-- logs the lead in a **Website leads** tab, including which ad they came from (utm tags);
-- emails them the booking link (https://calendar.app.google/R2B8xcipzy4drRqq7), the Instagram and showreel links, and WhatsApp.
+## 6. Website form auto-reply and call booking (added 13 Dec 2026, follow-up added 1 Jan 2027)
+The full path for someone who fills in the form on 4chouse.com:
+1. Formspree emails the enquiry to hello@ (already live).
+2. The thank-you screen shows a **Pick a time** button for the booking page (already live): https://calendar.app.google/R2B8xcipzy4drRqq7
+3. The Apps Script logs the lead in a **Website leads** tab (with the ad it came from) and emails them the booking link, the Instagram and showreel links, and WhatsApp. **Off until the steps below are done.**
+4. Google Calendar sends the booking confirmation and reminders itself, once they pick a time.
+5. Two days later, if no event on hello@'s calendar has them as a guest, the script sends **one** short reminder ("Still keen on a content call?"). It never sends more than one per address. **Off until the steps below are done.**
 
-Safeguards: one reply per email address every 6 hours, at most 60 replies a day, and a hidden spam-trap field.
+Safeguards: one auto-reply per email address every 6 hours, at most 60 a day, a hidden spam-trap field, and one follow-up per address ever.
 
-The reply is sent from the Google account that **owns the script**, so it must be hello@4chouse.com. Open the lead sheet and check the owner (Share button, or File → Details).
-1. **If hello@ owns it:** Extensions → Apps Script → replace the code with the new `apps-script.gs`, keeping your own `SECRET` line → Save.
-   - Run `testWebsiteLead` once and allow the new "send email" permission. A test email arrives at hello@, and a row appears in "Website leads".
-   - Then Deploy → **Manage deployments** → pencil icon → Version: **New version** → Deploy.
-   - The web app URL stays the same, so the WhatsApp worker keeps working.
-2. **If another account owns it:** sign in as hello@4chouse.com, make a new Google Sheet, and paste the code (any `SECRET` text is fine).
-   - Run `testWebsiteLead`, then Deploy → New deployment → Web app: Execute as **Me**, Who has access **Anyone**.
-   - Use this new URL only for the website. The worker keeps its old URL.
-3. Send the web app URL to Claude. It goes into `AUTOREPLY_URL` in `index.html`; then redeploy the site.
-   - Until it's set, the site's thank-you screen still shows the "Pick a time" button.
-   - The auto-reply itself stays off until then.
+### Switching it on (about 10 minutes, signed in as hello@4chouse.com)
+The emails are sent from whichever Google account owns the script, so it must be hello@4chouse.com, the same account that owns the booking page.
+1. Sign in to Google as hello@4chouse.com.
+   - If the WhatsApp lead sheet already belongs to hello@, open it. Otherwise make a new Google Sheet called "4C House leads".
+2. Extensions → Apps Script. Replace all the code with `apps-script.gs` from this folder. If you're reusing the WhatsApp sheet, keep your own `SECRET` line; otherwise leave it as it is. Save.
+3. Choose `testWebsiteLead` in the function menu → Run → allow the permissions Google asks for (Sheets, send email, Calendar). A test email arrives at hello@ and a row appears in "Website leads".
+4. Choose `setupDailyFollowUp` → Run. This turns on the daily reminder check at about 10:00 Dubai time.
+5. Deploy → New deployment → type **Web app** → Execute as **Me**, Who has access **Anyone** → Deploy. (If you reused the WhatsApp sheet, use Manage deployments → pencil → New version instead, so the worker's URL doesn't change.)
+6. Copy the web app URL (it starts with https://script.google.com/macros/s/) and send it to Claude.
+
+Claude then puts it into `AUTOREPLY_URL` in `index.html` and packages the site; you drag the folder onto Netlify. Test by sending the form with your own email: you should get the auto-reply within a minute.

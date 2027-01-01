@@ -10,7 +10,8 @@ const HEADERS = ["Phone", "WhatsApp name", "Name", "Company", "Industry", "Team 
 const BOOKING_LINK = "https://calendar.app.google/R2B8xcipzy4drRqq7";
 const WA_LINK = "https://wa.me/971524534410";
 const DAILY_REPLY_CAP = 60;   // stops the form being used to flood inboxes
-const WEB_HEADERS = ["Time", "Name", "Company", "WhatsApp", "Email", "Industry", "Team size", "Package", "Wants more of", "Came from", "Campaign", "Page", "Auto-reply"];
+const WEB_HEADERS = ["Time", "Name", "Company", "WhatsApp", "Email", "Industry", "Team size", "Package", "Wants more of", "Came from", "Campaign", "Page", "Auto-reply", "Follow-up"];
+const FOLLOW_UP_AFTER_DAYS = 2;   // one reminder if they haven't booked a call by then
 
 function doPost(e) {
   const data = JSON.parse(e.postData.contents);
@@ -102,7 +103,7 @@ function websiteLead_(d) {
       }
     }
     getSheet_("Website leads", WEB_HEADERS).appendRow([new Date(), lead.name, lead.company, "'" + lead.phone, email,
-      lead.industry, lead.team, lead.pkg, lead.wants, lead.from, lead.campaign, lead.page, status]);
+      lead.industry, lead.team, lead.pkg, lead.wants, lead.from, lead.campaign, lead.page, status, ""]);
   } finally {
     lock.releaseLock();
   }
@@ -141,4 +142,55 @@ function sendWelcome_(email, lead) {
 function testWebsiteLead() {
   websiteLead_({ source: "website", name: "Setup Test", company: "Test company", email: ALERT_EMAIL, phone: "+971500000000",
     industry: "Other", team_size: "1-10 people", package: "Not sure yet", headache: "Test from setup. You can delete this row.", page: "https://4chouse.com/" });
+}
+
+// ---- Follow-up: one reminder to website leads who got the auto-reply but haven't booked ----
+// Runs daily once setupDailyFollowUp has been run. A lead counts as booked if any event on this
+// account's calendar, from 14 days back to 60 days ahead, has their email as a guest.
+function followUpUnbooked() {
+  const sheet = getSheet_("Website leads", WEB_HEADERS);
+  const rows = sheet.getDataRange().getValues();
+  const now = new Date();
+  const from = new Date(now.getTime() - 14 * 864e5), to = new Date(now.getTime() + 60 * 864e5);
+  const guests = new Set();
+  CalendarApp.getDefaultCalendar().getEvents(from, to).forEach(ev =>
+    ev.getGuestList().forEach(g => guests.add(String(g.getEmail()).toLowerCase())));
+  const done = new Set(rows.slice(1).filter(r => r[13]).map(r => String(r[4]).toLowerCase()));   // one reminder per address, ever
+  for (let i = 1; i < rows.length; i++) {
+    const [time, name, company, , email, , , , , , , , status, followed] = rows[i];
+    const addr = String(email).toLowerCase();
+    if (status !== "sent" || followed) continue;
+    if (done.has(addr)) { sheet.getRange(i + 1, 14).setValue("skipped: already followed up"); continue; }
+    if (now - new Date(time) < FOLLOW_UP_AFTER_DAYS * 864e5) continue;
+    let note;
+    if (guests.has(addr)) note = "booked";
+    else { sendFollowUp_(addr, String(name)); note = "sent " + Utilities.formatDate(now, "Asia/Dubai", "yyyy-MM-dd"); }
+    sheet.getRange(i + 1, WEB_HEADERS.indexOf("Follow-up") + 1).setValue(note);
+    done.add(addr);
+  }
+}
+
+function sendFollowUp_(email, name) {
+  const first = (name.split(" ")[0] || "there");
+  const text =
+    "Hi " + first + ",\n\n" +
+    "Just checking you saw my last email. If a free 30-minute content call would help, pick any time that suits you:\n" + BOOKING_LINK + "\n\n" +
+    "Or reply here, or message me on WhatsApp (+971 52 453 4410): " + WA_LINK + "\n\n" +
+    "If now isn't the right time, no problem. I won't send more reminders.\n\n" +
+    "Kunal Chopra\nFounder, 4C House of Advertising\n4chouse.com · Dubai";
+  const html =
+    '<div style="font:15px/1.6 Arial,Helvetica,sans-serif;color:#1a1a1a;max-width:560px">' +
+    "<p>Hi " + first.replace(/[<>&"]/g, "") + ",</p>" +
+    "<p>Just checking you saw my last email. If a free 30-minute content call would help, pick any time that suits you:</p>" +
+    '<p><a href="' + BOOKING_LINK + '" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#00d9ff;color:#0b0b0b;font-weight:bold;text-decoration:none">Pick a time</a></p>' +
+    '<p>Or reply here, or <a href="' + WA_LINK + '" style="color:#0a7d93">message me on WhatsApp</a>.</p>' +
+    "<p>If now isn't the right time, no problem. I won't send more reminders.</p>" +
+    '<p>Kunal Chopra<br>Founder, 4C House of Advertising<br><a href="https://4chouse.com" style="color:#0a7d93">4chouse.com</a> · Dubai</p></div>';
+  MailApp.sendEmail({ to: email, subject: "Still keen on a content call?", body: text, htmlBody: html, name: "Kunal at 4C House", replyTo: ALERT_EMAIL });
+}
+
+// Run once from the editor: checks for unbooked leads every morning at about 10:00 Dubai time.
+function setupDailyFollowUp() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === "followUpUnbooked").forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger("followUpUnbooked").timeBased().everyDays(1).atHour(10).inTimezone("Asia/Dubai").create();
 }
