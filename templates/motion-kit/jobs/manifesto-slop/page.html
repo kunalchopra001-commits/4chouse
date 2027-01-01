@@ -61,13 +61,13 @@ const END = 6.5;
 // in-shot action at a moment u (0-1) of the cut: sweep = light/steam/neon crosses fast; enter = subject arrives with overshoot; snap = quick 12% punch-in
 const ACT = { karak: ['sweep', .25], falcon: ['enter', .1], taxi: ['sweep', .2], tailor: ['snap', .35], creek: ['enter', .15], souk: ['sweep', .3],
   barber: ['snap', .3], chef: ['enter', .1], abra: ['sweep', .25], spice: ['sweep', .2], perfumer: ['enter', .15], skater: ['snap', .3], difc: ['enter', .1],
-  dhow: ['sweep', .2], karak2: ['snap', .4], falcon2: ['snap', .25], taxi2: ['sweep', .15], tailor2: ['enter', .1], skyline: ['sweep', .35] };
+  dhow: ['sweep', .2], falcon2: ['snap', .25], taxi2: ['sweep', .15], tailor2: ['enter', .1], skyline: ['sweep', .35] };
 let acc = 0; const CUTS = EDIT.map(([k, d, c, st], i) => { const o = { k, d, c, st, t0: acc, i }; acc += d; return o; });
 const ENDT = acc;
 
 const IMG = {};
 // AI video clips (Seedance 2.0 mini, 720p): frames in clips/<shot>/NNN.jpg, already trimmed and speed-ramped; [speed] for frame lookup
-const CLIP = { karak: 1, falcon: 1, tailor: 1, skater: 1, karak2: 1, slop2: 1, slop5: 1 };
+const CLIP = { karak: 1, falcon: 1, tailor: 1, skater: 1, slop2: 1, slop5: 1 };
 const FR = new Map(); const frame = (k, i) => { const id = k + i; if (!FR.has(id)) FR.set(id, new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `/job/clips/${k}/${String(i).padStart(3, '0')}.jpg`; })); return FR.get(id); };
 const loadAll = Promise.all(Object.keys(SH).map(k => new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; res(); }; im.onerror = res; im.src = `/job/stills/${k}.jpg`; })));
 const cv = document.getElementById('cv'), x = cv.getContext('2d');
