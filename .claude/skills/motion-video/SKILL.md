@@ -101,6 +101,35 @@ Approved by Kunal, November 2026. Use for every video or image of Kunal made wit
 - Check frames yourself before delivering; report problems honestly.
 - Give credit costs before generating.
 
+## Step 4b: AI film rules (approved by Kunal, 2 Jan 2027)
+
+For every film made from AI stills and clips (Higgsfield or similar). These rules came from comparing our process with a published 7-step anime-film workflow, plus what went wrong on the Moon Berries bedtime episode.
+
+1. **Start and end frame for every clip; one clip's end frame is the next clip's start frame.**
+   - Use this for any film where shots should flow into each other without visible jumps.
+   - Give each clip four lines: START FRAME (second 0), END FRAME (last second), MOVE (the one camera move plus the one action), SOUND.
+   - This needs a model that takes an end image: `magi_2` (`start_image` plus `end_image`). Kling may also work. `seedance_2_0_mini` takes a start image only.
+   - Extra stills are cheap (about 0.75 credits each, against about 5 for a 10 s clip), so plan on two stills per clip.
+   - Only use start-only clips joined with dissolves when the cuts are meant to be separate shots. Dissolves between close-ups of faces layer one face over another (ghost faces in Moon Berries): prefer a short dip through dark (`xfade=fadeblack`) or a hard cut.
+2. **The style lock goes in the shot sheet, with a banned list.** Before any frame is made, write one short paragraph that is pasted into every image and motion prompt:
+   - each character: age, hair, clothes with colours, one mark or object they always have;
+   - 5 palette colours (hex) and where each is used;
+   - line or texture, grain, **one main light direction**, one glow colour;
+   - the 3 lens looks the film may use;
+   - a **banned list**. Start from: extra fingers, new clothes, modern objects, logos, blur, **text on anything that moves**.
+   - **Text rule:** names on clothes, signs and labels get garbled in animation (Frankie's top read "KABIR" in Moon Berries). Keep text off characters in animated shots. Add names and labels as a graphic afterwards, or keep that shot a still.
+3. **Score and limit retries.**
+   - **Frames:** after each still, score 1 to 5 on: same face, same clothes and colours, hands right, light from the agreed side, no stray text or logo. Remake anything below 4, at most 3 tries per frame. Keep a table (frame, tries, final score), and show Kunal the weakest five alongside the full set.
+   - **Clips:** check each clip for face changes, extra limbs, flicker and people moving backwards. If a clip fails, change the **motion prompt, not the frames**, and rerun it, at most 2 reruns. **After 3 clips fail in a row, stop and report to Kunal** before spending more.
+   - Keep a running list of clips done and waiting.
+4. **One action per clip, and motion prompts of 40 words or fewer:** who moves, how fast, the one camera move, what the wind and light do. Never two actions in one clip.
+5. **Sound.**
+   - One music track, low under everything. It may build at the turning point.
+   - **Drop to silence for about 2 seconds before the final image**, then let the final image land. Skip this for bedtime films, where the music simply fades.
+   - Real-world sounds (steps, wind, cloth, fire) are never louder than the music.
+   - In story films, spoken lines go in about 3 scenes only, 8 words or fewer each.
+6. **One job, two deliverables (client films).** Export the 16:9 master, plus a 9:16 cut of its best 30 seconds for Reels and TikTok, with a 3 s title at the start and a 2 s end card. Offer the cut-down as standard in Orbit and Warp Speed packages.
+
 ## Step 5: Quality gates (added 1 Dec 2026)
 
 These are adapted from huashu-art-motion (MIT) and claude-drawing-skill (MIT). The tools are in `tools/` (see `tools/README.md`).
