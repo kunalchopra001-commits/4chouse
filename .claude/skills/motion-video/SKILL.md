@@ -120,6 +120,7 @@ For every film made from AI stills and clips (Higgsfield or similar). These rule
    - **Text rule:** names on clothes, signs and labels get garbled in animation (Frankie's top read "KABIR" in Moon Berries). Keep text off characters in animated shots. Add names and labels as a graphic afterwards, or keep that shot a still.
 3. **Score and limit retries.**
    - **Frames:** after each still, score 1 to 5 on: same face, same clothes and colours, hands right, light from the agreed side, no stray text or logo. Remake anything below 4, at most 3 tries per frame. Keep a table (frame, tries, final score), and show Kunal the weakest five alongside the full set.
+   - **Zoom check before sending any frame with a person in it** (Kunal caught a creator with no feet, 2 Jan 2027): crop and look at the face, both hands and both feet at full size. Feet must have shoes, a contact shadow and a floor reflection that matches. When placing a person into a client's location photo, write "full body, boots planted flat, contact shadow under each foot" into the prompt.
    - **Clips:** check each clip for face changes, extra limbs, flicker and people moving backwards. If a clip fails, change the **motion prompt, not the frames**, and rerun it, at most 2 reruns. **After 3 clips fail in a row, stop and report to Kunal** before spending more.
    - Keep a running list of clips done and waiting.
 4. **One action per clip, and motion prompts of 40 words or fewer:** who moves, how fast, the one camera move, what the wind and light do. Never two actions in one clip.
